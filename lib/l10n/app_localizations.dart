@@ -1784,6 +1784,18 @@ abstract class AppLocalizations {
   /// **'Which account should this amount be deducted from?'**
   String get whichAccountDeductLoanFrom;
 
+  /// No description provided for @deductFromAccountOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Deduct amount from an existing account'**
+  String get deductFromAccountOption;
+
+  /// No description provided for @recordDebtOnlyLendingOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Record as debt only (without deducting from any account - previous debt)'**
+  String get recordDebtOnlyLendingOption;
+
   /// No description provided for @whichAccountReceiveBorrowedAmount.
   ///
   /// In en, this message translates to:
@@ -2923,6 +2935,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No purchased items match the selected filter'**
   String get noPurchasedItemsFound;
+
+  /// No description provided for @homeScreenWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'Home Screen Widget'**
+  String get homeScreenWidget;
+
+  /// No description provided for @addWidgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'SURRAH on Your Home Screen'**
+  String get addWidgetTitle;
+
+  /// No description provided for @addWidgetSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Track your balance, today\'s spending, and log transactions in one tap without opening the app.'**
+  String get addWidgetSubtitle;
+
+  /// No description provided for @instantAccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant access'**
+  String get instantAccessTitle;
+
+  /// No description provided for @instantAccessSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your balance in seconds'**
+  String get instantAccessSubtitle;
+
+  /// No description provided for @stayOnTopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay on top'**
+  String get stayOnTopTitle;
+
+  /// No description provided for @stayOnTopSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'See today\'s income and expenses'**
+  String get stayOnTopSubtitle;
+
+  /// No description provided for @securePrivateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure & private'**
+  String get securePrivateTitle;
+
+  /// No description provided for @securePrivateSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data stays on your device'**
+  String get securePrivateSubtitle;
+
+  /// No description provided for @widgetProTipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Pro Tips'**
+  String get widgetProTipsTitle;
+
+  /// No description provided for @widgetTipSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Instant Auto-Sync'**
+  String get widgetTipSyncTitle;
+
+  /// No description provided for @widgetTipSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your balance and expenses update automatically with zero battery drain'**
+  String get widgetTipSyncSubtitle;
+
+  /// No description provided for @widgetTipQuickAddTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'1-Tap Quick Action'**
+  String get widgetTipQuickAddTitle;
+
+  /// No description provided for @widgetTipQuickAddSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the (+) button on the widget to jump straight into logging a transaction'**
+  String get widgetTipQuickAddSubtitle;
+
+  /// No description provided for @widgetTipPrivacyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Private & On-Device'**
+  String get widgetTipPrivacyTitle;
+
+  /// No description provided for @widgetTipPrivacySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your financial records stay strictly encrypted on your phone'**
+  String get widgetTipPrivacySubtitle;
+
+  /// No description provided for @widgetProTipLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart Tip'**
+  String get widgetProTipLabel;
+
+  /// No description provided for @widgetProTipCallout.
+  ///
+  /// In en, this message translates to:
+  /// **'Place the widget on your primary home screen to stay mindful of your daily budget before making purchases!'**
+  String get widgetProTipCallout;
+
+  /// No description provided for @widgetNewFeatureBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New & Featured'**
+  String get widgetNewFeatureBadge;
+
+  /// No description provided for @addWidgetButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Widget to Screen'**
+  String get addWidgetButton;
+
+  /// No description provided for @maybeLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Maybe Later'**
+  String get maybeLater;
+
+  /// No description provided for @quickAccessBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick access to what matters'**
+  String get quickAccessBadge;
+
+  /// No description provided for @widgetPinnedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Widget added to your Home Screen'**
+  String get widgetPinnedSuccess;
+
+  /// No description provided for @howToAddWidgetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to Add on iOS'**
+  String get howToAddWidgetTitle;
+
+  /// No description provided for @iosStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to your Home Screen, touch and hold an empty area until apps jiggle'**
+  String get iosStep1;
+
+  /// No description provided for @iosStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the \'+\' button in the upper corner'**
+  String get iosStep2;
+
+  /// No description provided for @iosStep3.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for \'SURRAH\', choose your preferred size and tap \'Add Widget\''**
+  String get iosStep3;
+
+  /// No description provided for @gotIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get gotIt;
 }
 
 class _AppLocalizationsDelegate

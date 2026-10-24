@@ -17,6 +17,8 @@ import 'package:pockaw/features/wallet/riverpod/wallet_providers.dart';
 
 import 'package:pockaw/l10n/app_localizations.dart';
 
+import 'package:pockaw/core/router/routes.dart';
+
 part 'balance_status_bar.dart';
 part 'balance_status_bar_content.dart';
 
@@ -65,7 +67,7 @@ class CustomScaffold extends StatelessWidget {
                       if (context.canPop()) {
                         context.pop();
                       } else {
-                        Navigator.of(context).maybePop();
+                        context.go(Routes.main);
                       }
                     },
                     icon: Directionality.of(context) == TextDirection.rtl

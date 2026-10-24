@@ -5,6 +5,8 @@ class ActionButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, ref) {
+    final unreadCount = ref.watch(unreadNotificationsCountProvider);
+
     return Row(
       spacing: context.isDesktopLayout
           ? AppSpacing.spacing16
@@ -13,9 +15,9 @@ class ActionButton extends ConsumerWidget {
         ThemeModeSwitcher(),
         CustomIconButton(
           context,
-          onPressed: () => context.push(Routes.comingSoon),
+          onPressed: () => context.push(Routes.notifications),
           icon: HugeIcons.strokeRoundedNotification02,
-          showBadge: true,
+          showBadge: unreadCount > 0,
           themeMode: context.themeMode,
         ),
         CustomIconButton(

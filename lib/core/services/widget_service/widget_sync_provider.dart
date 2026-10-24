@@ -48,8 +48,8 @@ final autoWidgetSyncProvider = Provider<void>((ref) {
     sub3.cancel();
   });
 
-  // Defer initial sync to next microtask so build phase completes first
-  Future.microtask(() => syncService.syncWidgetData());
+  // Defer initial sync after app is fully rendered to avoid startup jank
+  Future.delayed(const Duration(seconds: 2), () => syncService.syncWidgetData());
 });
 
 class WidgetSyncService {
@@ -127,22 +127,25 @@ class WidgetSyncService {
           ? '•••• $currencySymbol'
           : '${walletBalance.toPriceFormat()} $currencySymbol';
 
-      final String todayIncomeFormatted = hideBalance
-          ? '•••• $currencySymbol'
-          : '+${todayIncome.toPriceFormat()} $currencySymbol';
+      final String todayIncomeFormatted =
+          '+${todayIncome.toPriceFormat()} $currencySymbol';
 
-      final String todayExpensesFormatted = hideBalance
-          ? '•••• $currencySymbol'
-          : '-${todayExpenses.toPriceFormat()} $currencySymbol';
+      final String todayExpensesFormatted =
+          '-${todayExpenses.toPriceFormat()} $currencySymbol';
 
       // 5. Build recent 2-3 transactions payload
       final List<Map<String, dynamic>> recentTransactionsList = [];
       for (final tx in transactions.take(3)) {
-        final bool isExpense = tx.transactionType == TransactionType.expense;
-        final String sign = isExpense ? '-' : '+';
-        final String formattedAmount = hideBalance
-            ? '•••• $currencySymbol'
-            : '$sign${tx.amount.toPriceFormat()} $currencySymbol';
+        final String sign;
+        if (tx.transactionType == TransactionType.expense) {
+          sign = '-';
+        } else if (tx.transactionType == TransactionType.income) {
+          sign = '+';
+        } else {
+          sign = '';
+        }
+        final String formattedAmount =
+            '$sign${tx.amount.toPriceFormat()} $currencySymbol';
 
         recentTransactionsList.add({
           'id': tx.id ?? 0,

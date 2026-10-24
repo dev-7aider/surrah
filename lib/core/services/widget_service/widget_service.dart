@@ -1,6 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:home_widget/home_widget.dart';
+import 'package:pockaw/core/router/app_router.dart';
+import 'package:pockaw/core/router/routes.dart';
 
 class WidgetService {
   static const String appGroupId = 'group.com.haider.surrah';
@@ -109,6 +112,22 @@ class WidgetService {
     }
   }
 
+  static Uri? _pendingUri;
+
+  /// Store pending widget URI when launched from widget
+  static void setPendingUri(Uri? uri) {
+    if (uri != null) {
+      _pendingUri = uri;
+    }
+  }
+
+  /// Consume pending widget URI after app/session initialization
+  static Uri? consumePendingUri() {
+    final uri = _pendingUri;
+    _pendingUri = null;
+    return uri;
+  }
+
   /// Register callback for background widget actions or deep links
   static Future<Uri?> getInitiallyLaunchedUrl() async {
     try {
@@ -129,4 +148,86 @@ class WidgetService {
       debugPrint('Error registering interactivity callback: $e');
     }
   }
+
+  /// Request pinning the home widget (Supported on Android 8.0+ / API 26+)
+  static Future<bool> requestPinWidget() async {
+    try {
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        final isSupported =
+            await HomeWidget.isRequestPinWidgetSupported() ?? false;
+        if (isSupported) {
+          await HomeWidget.requestPinWidget(
+            androidName: androidWidgetName,
+            qualifiedAndroidName: 'com.haider.surrah.SurrahWidgetProvider',
+          );
+          return true;
+        }
+      }
+    } catch (e) {
+      debugPrint('Error requesting widget pin: $e');
+    }
+    return false;
+  }
+
+  /// Check if requesting pin is supported on the current device
+  static Future<bool> isPinWidgetSupported() async {
+    try {
+      if (defaultTargetPlatform == TargetPlatform.android) {
+        return await HomeWidget.isRequestPinWidgetSupported() ?? false;
+      }
+    } catch (e) {
+      debugPrint('Error checking pin widget support: $e');
+    }
+    return false;
+  }
+
+  /// Handle deep link URIs opened from Home Screen widgets
+  static void handleWidgetUri(Uri uri) {
+    final host = uri.host.toLowerCase();
+    final path = uri.path;
+    final type = uri.queryParameters['type'];
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final currentPath = router.state.uri.toString();
+      // If currently on splash or onboarding, store as pending to open once main screen is reached
+      if (currentPath == Routes.splash || currentPath == Routes.onboarding) {
+        setPendingUri(uri);
+        return;
+      }
+
+      if (host == 'add_transaction' ||
+          host == 'transaction-form' ||
+          path.contains('add_transaction') ||
+          path.contains('transaction-form')) {
+        if (type != null && type.isNotEmpty) {
+          router.push('${Routes.transactionForm}?type=$type');
+        } else {
+          router.push(Routes.transactionForm);
+        }
+      } else if (host == 'wallets' ||
+          host == 'manage-wallets' ||
+          path.contains('manage-wallets')) {
+        router.push(Routes.manageWallets);
+      } else if (host == 'transaction' ||
+          path.startsWith('/transaction/') ||
+          path.startsWith('transaction/')) {
+        String txIdStr = '';
+        if (host == 'transaction' && path.isNotEmpty) {
+          txIdStr = path.replaceAll('/', '');
+        } else if (path.contains('/transaction/')) {
+          txIdStr = path.split('/transaction/').last;
+        } else if (path.startsWith('/')) {
+          txIdStr = path.substring(1);
+        }
+        final txId = int.tryParse(txIdStr);
+        if (txId != null) {
+          router.push('/transaction/$txId');
+        }
+      }
+    });
+  }
 }
+
+/// Top-level helper function for widget URI deep link handling
+void handleWidgetUri(Uri uri) => WidgetService.handleWidgetUri(uri);
+

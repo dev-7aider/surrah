@@ -16,34 +16,9 @@ import 'package:pockaw/l10n/app_localizations.dart';
 
 import 'package:home_widget/home_widget.dart';
 import 'package:pockaw/core/constants/app_font_families.dart';
-import 'package:pockaw/core/router/routes.dart';
 import 'package:pockaw/core/services/widget_service/widget_service.dart';
 import 'package:pockaw/core/services/widget_service/widget_sync_provider.dart';
-
-void _handleWidgetUri(Uri uri) {
-  final host = uri.host;
-  final path = uri.path;
-  final type = uri.queryParameters['type'];
-
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (host == 'add_transaction' ||
-        host == 'transaction-form' ||
-        path.contains('add_transaction') ||
-        path.contains('transaction-form')) {
-      if (type != null && type.isNotEmpty) {
-        router.push('${Routes.transactionForm}?type=$type');
-      } else {
-        router.push(Routes.transactionForm);
-      }
-    } else if (host == 'wallets' ||
-        host == 'manage-wallets' ||
-        path.contains('manage-wallets')) {
-      router.push(Routes.manageWallets);
-    } else if (path.startsWith('/transaction/')) {
-      router.push(path);
-    }
-  });
-}
+import 'package:pockaw/core/services/notification_service/notification_sync_provider.dart';
 
 class MyApp extends ConsumerStatefulWidget {
   const MyApp({super.key});
@@ -66,13 +41,13 @@ class _MyAppState extends ConsumerState<MyApp> {
   Future<void> _initHomeWidgetDeepLinks() async {
     _widgetSubscription = HomeWidget.widgetClicked.listen((uri) {
       if (uri != null) {
-        _handleWidgetUri(uri);
+        handleWidgetUri(uri);
       }
     });
 
     final initialUri = await WidgetService.getInitiallyLaunchedUrl();
     if (initialUri != null) {
-      _handleWidgetUri(initialUri);
+      handleWidgetUri(initialUri);
     }
   }
 
@@ -85,6 +60,7 @@ class _MyAppState extends ConsumerState<MyApp> {
   @override
   Widget build(BuildContext context) {
     ref.watch(autoWidgetSyncProvider);
+    ref.watch(autoNotificationSyncProvider);
     final themeMode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeNotifierProvider);
 

@@ -1,6 +1,7 @@
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:flutter/material.dart';
 import 'package:pockaw/core/components/date_picker/date_time_picker_dialog.dart';
+import 'package:pockaw/core/components/date_picker/time_picker_dialog.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
 import 'package:pockaw/core/extensions/popup_extension.dart';
@@ -35,6 +36,21 @@ class CustomDatePicker {
         initialDate: selectedDate,
         onDateSelected: onDateSelected,
         onDateTimeChanged: onDateTimeChanged,
+      ),
+    );
+  }
+
+  static Future<TimeOfDay?> selectTime(
+    BuildContext context, {
+    required String title,
+    TimeOfDay? initialTime,
+    ValueChanged<TimeOfDay>? onTimeChanged,
+  }) async {
+    return await context.openBottomSheet<TimeOfDay?>(
+      child: CustomTimePickerDialog(
+        title: title,
+        initialTime: initialTime,
+        onTimeChanged: onTimeChanged,
       ),
     );
   }

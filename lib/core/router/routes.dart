@@ -25,6 +25,8 @@ class Routes {
   static const String privacyPolicy = '/privacy-policy';
   static const String termsAndConditions = '/terms-and-conditions';
   static const String developerPortal = '/developer-portal';
+  static const String notifications = '/notifications';
+  static const String notificationSettings = '/notification-settings';
 
   /// Basic monthly reports
   static const String basicMonthlyReports = '/basic-monthly-reports';

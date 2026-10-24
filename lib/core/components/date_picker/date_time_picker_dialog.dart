@@ -9,7 +9,7 @@ import 'package:pockaw/core/constants/app_text_styles.dart';
 import 'package:pockaw/core/extensions/text_style_extensions.dart';
 import 'package:pockaw/l10n/app_localizations.dart';
 
-class DateTimePickerDialog extends StatelessWidget {
+class DateTimePickerDialog extends StatefulWidget {
   final String title;
   final DateTime? initialDate;
   final ValueChanged<DateTime>? onDateTimeChanged;
@@ -24,12 +24,25 @@ class DateTimePickerDialog extends StatelessWidget {
   });
 
   @override
+  State<DateTimePickerDialog> createState() => _DateTimePickerDialogState();
+}
+
+class _DateTimePickerDialogState extends State<DateTimePickerDialog> {
+  late DateTime _selectedDate;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedDate = widget.initialDate ?? DateTime.now();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final themeColor = context.purpleIcon;
 
     return CustomBottomSheet(
-      title: title.isEmpty ? l10n.transactionDateTime : title,
+      title: widget.title.isEmpty ? l10n.transactionDateTime : widget.title,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: AppSpacing.spacing20,
@@ -37,12 +50,18 @@ class DateTimePickerDialog extends StatelessWidget {
           CupertinoCalendar(
             mainColor: themeColor,
             minimumDateTime: DateTime.now().subtract(const Duration(days: 365 * 10)),
-            initialDateTime: initialDate,
+            initialDateTime: widget.initialDate,
             maximumDateTime: DateTime.now().add(const Duration(days: 365 * 10)),
             timeLabel: l10n.time,
             mode: CupertinoCalendarMode.dateTime,
-            onDateTimeChanged: onDateTimeChanged,
-            onDateSelected: onDateSelected,
+            onDateTimeChanged: (date) {
+              _selectedDate = date;
+              widget.onDateTimeChanged?.call(date);
+            },
+            onDateSelected: (date) {
+              _selectedDate = date;
+              widget.onDateSelected?.call(date);
+            },
             weekdayDecoration: CalendarWeekdayDecoration(
               textStyle: AppTextStyles.body3.extraBold.copyWith(
                 color: context.colors.onSurface,
@@ -100,7 +119,7 @@ class DateTimePickerDialog extends StatelessWidget {
           PrimaryButton(
             label: l10n.confirm,
             onPressed: () {
-              context.pop();
+              context.pop(_selectedDate);
             },
           ),
         ],
