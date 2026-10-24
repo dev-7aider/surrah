@@ -874,13 +874,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get whichAccountDeductLoanFrom => 'أي حساب يجب تخصيم هذا المبلغ منه؟';
 
   @override
-  String get deductFromAccountOption => 'خصم المبلغ من أحد حساباتي الحالية';
-
-  @override
-  String get recordDebtOnlyLendingOption =>
-      'تسجيل كدين فقط (دون خصم من أي حساب - دين سابق)';
-
-  @override
   String get whichAccountReceiveBorrowedAmount =>
       'أي حساب يجب أن يستلم هذا المبلغ؟';
 
@@ -1501,95 +1494,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noPurchasedItemsFound => 'لا توجد مشتريات مطابقة للفلتر المحدد';
-
-  @override
-  String get homeScreenWidget => 'أداة الشاشة الرئيسية';
-
-  @override
-  String get addWidgetTitle => 'ودجت صُـرّة على شاشتك';
-
-  @override
-  String get addWidgetSubtitle =>
-      'تابع رصيدك ومصاريف اليوم وسجّل معاملاتك بلمسة واحدة دون الحاجة لفتح التطبيق.';
-
-  @override
-  String get instantAccessTitle => 'وصول فوري';
-
-  @override
-  String get instantAccessSubtitle => 'تحقق من رصيدك في ثوانٍ';
-
-  @override
-  String get stayOnTopTitle => 'ابقَ على اطلاع';
-
-  @override
-  String get stayOnTopSubtitle => 'تابع مصاريفك ودخلك اليومي';
-
-  @override
-  String get securePrivateTitle => 'آمن وخاص';
-
-  @override
-  String get securePrivateSubtitle => 'بياناتك محفوظة على جهازك فقط';
-
-  @override
-  String get widgetProTipsTitle => 'تلميحات ومميزات ذكية';
-
-  @override
-  String get widgetTipSyncTitle => 'مزامنة لحظية وتلقائية';
-
-  @override
-  String get widgetTipSyncSubtitle =>
-      'يتحدث رصيدك ومصاريفك فورياً مع كل حركة دون استنزاف للبطارية';
-
-  @override
-  String get widgetTipQuickAddTitle => 'تسجيل فوري بلمسة واحدة';
-
-  @override
-  String get widgetTipQuickAddSubtitle =>
-      'اضغط على زر (+) في الودجت لفتح شاشة تسجيل العملية مباشرة';
-
-  @override
-  String get widgetTipPrivacyTitle => 'حماية وخصوصية تامة';
-
-  @override
-  String get widgetTipPrivacySubtitle =>
-      'بياناتك المالية مشفرة وتبقى محلياً على جهازك فقط بكل سرية';
-
-  @override
-  String get widgetProTipLabel => 'تلميح ذكي';
-
-  @override
-  String get widgetProTipCallout =>
-      'ضع الودجت في صفحة هاتفك الأولى لتراقب ميزانيتك اليومية قبل اتخاذ أي قرار شراء!';
-
-  @override
-  String get widgetNewFeatureBadge => 'جديد ومميز';
-
-  @override
-  String get addWidgetButton => 'إضافة الأداة للشاشة';
-
-  @override
-  String get maybeLater => 'ربما لاحقاً';
-
-  @override
-  String get quickAccessBadge => 'وصول سريع لما يهمك';
-
-  @override
-  String get widgetPinnedSuccess => 'تمت إضافة الأداة للشاشة الرئيسية';
-
-  @override
-  String get howToAddWidgetTitle => 'طريقة الإضافة على iOS';
-
-  @override
-  String get iosStep1 =>
-      'انتقل للشاشة الرئيسية والمس مطولاً أي مساحة فارغة حتى تهتز التطبيقات';
-
-  @override
-  String get iosStep2 => 'اضغط على زر \'+\' في الزاوية العلوية';
-
-  @override
-  String get iosStep3 =>
-      'ابحث عن \'صُـرّة\'، اختر الحجم المفضل واضغط \'إضافة أداة\'';
-
-  @override
-  String get gotIt => 'فهمت';
 }

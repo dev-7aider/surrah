@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
@@ -21,8 +20,6 @@ import 'package:pockaw/features/user_activity/data/enum/user_activity_action.dar
 import 'package:pockaw/features/user_activity/riverpod/user_activity_provider.dart';
 import 'package:pockaw/features/wallet/data/model/wallet_model.dart';
 import 'package:pockaw/features/wallet/riverpod/wallet_providers.dart';
-import 'package:pockaw/core/services/widget_service/presentation/add_widget_prompt_bottom_sheet.dart';
-import 'package:pockaw/core/services/widget_service/widget_sync_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:toastification/toastification.dart';
 
@@ -214,29 +211,9 @@ class AuthNotifier extends Notifier<UserModel> {
             .logActivity(action: UserActivityAction.journeyStarted);
       }
 
-      // Sync widget with latest wallet info
-      await ref.read(widgetSyncProvider).syncWidgetData();
-
-      // Check if user should be prompted to add home screen widget
-      final prefs = await SharedPreferences.getInstance();
-      final hasSeenWidgetPrompt =
-          prefs.getBool('has_seen_widget_prompt') ?? false;
-
-      if (!hasSeenWidgetPrompt && context.mounted) {
-        AddWidgetPromptBottomSheet.show(
-          context,
-          onProceed: () {
-            if (context.mounted) {
-              context.replace(Routes.main);
-            }
-          },
-        );
-        return;
-      }
-
       // Navigate to main screen
       if (context.mounted) {
-        context.replace(Routes.main);
+        context.push(Routes.main);
       }
     } catch (e, stackTrace) {
       Log.e(stackTrace.toString(), label: 'sign in or register');
@@ -280,33 +257,24 @@ class AuthNotifier extends Notifier<UserModel> {
     UserModel? userModel;
 
     if (userString != null) {
-      try {
-        final userJson = jsonDecode(userString);
-        userModel = UserModel.fromJson(userJson);
-        state = userModel;
-        Log.i(userModel.toJson(), label: 'user session from prefs');
-      } catch (e) {
-        Log.e('Failed to parse user from prefs: $e');
-      }
+      final userJson = jsonDecode(userString);
+      userModel = UserModel.fromJson(userJson);
+      Log.i(userModel.toJson(), label: 'user session from prefs');
+    }
 
-      // Populate currencies and verify/refresh user from DB in the background
-      unawaited(() async {
-        await selectDefaultCurrency();
-        final userDao = ref.read(userDaoProvider);
-        final userFromDb = await userDao.getUserByEmail(
-          userModel?.email ?? email ?? '',
-        );
-        if (userFromDb != null) {
-          state = userFromDb.toModel();
-          Log.i(state.toJson(), label: 'user session refreshed from db');
-        }
-      }());
+    await selectDefaultCurrency();
 
+    final userDao = ref.read(userDaoProvider);
+    final userFromDb = await userDao.getUserByEmail(
+      userModel?.email ?? email ?? '',
+    );
+    if (userFromDb != null) {
+      userModel = userFromDb.toModel();
+      state = userModel;
+      Log.i(userModel.toJson(), label: 'user session from db');
       return userModel;
     }
 
-    // No user in prefs, warm up currencies in background
-    unawaited(selectDefaultCurrency());
     Log.i(null, label: 'no user session in db');
     return null;
   }

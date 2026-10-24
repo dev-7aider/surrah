@@ -36,7 +36,7 @@ class DataBackupService {
   // ---------------------------------------------------------------------------\
 
   /// 1. Create ZIP File
-  /// Creates a temporary staging folder, exports JSON + images, zips it into PockawBackup, and returns the file.
+  /// Creates a temporary folder, exports JSON + images, zips it, and returns the file.
   Future<File> createBackupZipFile({
     bool deleteImageBackupDirectory = false,
     bool deleteDataBackupFile = false,
@@ -44,28 +44,22 @@ class DataBackupService {
     bool staticZipFile = false,
   }) async {
     Log.i('Creating backup ZIP file...', label: 'Backup');
-    Directory? stagingDir;
+    Directory? tempBackupDir;
 
     try {
-      // A. Prepare clean dedicated temp staging directory
-      final tempRoot = await getTemporaryDirectory();
-      stagingDir = Directory(p.join(tempRoot.path, 'pockaw_backup_staging'));
-      if (await stagingDir.exists()) {
-        await stagingDir.delete(recursive: true);
-      }
-      await stagingDir.create(recursive: true);
-
+      // A. Prepare temp directory
+      tempBackupDir = await _getDefaultDirectory();
       final tempImagesDir = Directory(
-        p.join(stagingDir.path, _imagesDirName),
+        p.join(tempBackupDir.path, _imagesDirName),
       );
       await tempImagesDir.create(recursive: true);
 
       // B. Export data to JSON
       final backupData = await _exportDatabaseToJson();
-      final jsonFile = File(p.join(stagingDir.path, _jsonFileName));
+      final jsonFile = File(p.join(tempBackupDir.path, _jsonFileName));
       await jsonFile.writeAsString(jsonEncode(backupData.toJson()));
 
-      // C. Copy images to staging directory
+      // C. Copy images to temp directory
       final allImagePaths = await _getAllImagePaths(backupData);
       for (final originalPath in allImagePaths) {
         final originalFile = File(originalPath);
@@ -76,9 +70,7 @@ class DataBackupService {
         }
       }
 
-      // D. Prepare target directory for the ZIP file (PockawBackup)
-      final backupDir = await _getDefaultDirectory();
-
+      // D. Create ZIP archive
       final timestamp = DateTime.now()
           .toIso8601String()
           .replaceAll(':', '-')
@@ -90,14 +82,21 @@ class DataBackupService {
       }
 
       final zipFile = File(
-        p.join(backupDir.path, zipFileName),
+        p.join(tempBackupDir.path, zipFileName),
       );
 
-      // E. Create ZIP archive from the isolated staging directory only
       final encoder = ZipFileEncoder();
       encoder.create(zipFile.path);
-      await encoder.addDirectory(stagingDir, includeDirName: false);
+      await encoder.addDirectory(tempBackupDir, includeDirName: false);
       encoder.close();
+
+      if (deleteImageBackupDirectory) {
+        tempImagesDir.delete(recursive: true);
+      }
+
+      if (deleteDataBackupFile) {
+        jsonFile.delete();
+      }
 
       Log.i('Backup ZIP created at: ${zipFile.path}', label: 'Backup');
       return zipFile;
@@ -105,11 +104,11 @@ class DataBackupService {
       Log.e('Failed to create backup zip: $e\n$st', label: 'Backup Error');
       rethrow;
     } finally {
-      // Cleanup staging folder
-      if (stagingDir != null && await stagingDir.exists()) {
-        try {
-          await stagingDir.delete(recursive: true);
-        } catch (_) {}
+      // Cleanup temp folder (but keep the zip file)
+      if (deleteBackupZipFile &&
+          tempBackupDir != null &&
+          await tempBackupDir.exists()) {
+        await tempBackupDir.delete(recursive: true);
       }
     }
   }
@@ -123,16 +122,8 @@ class DataBackupService {
         allowedExtensions: ['zip'],
       );
 
-      if (result != null && result.files.isNotEmpty) {
-        final pickedFile = result.files.single;
-        if (pickedFile.path != null) {
-          return File(pickedFile.path!);
-        } else if (pickedFile.bytes != null) {
-          final tempDir = await getTemporaryDirectory();
-          final tempFile = File(p.join(tempDir.path, pickedFile.name));
-          await tempFile.writeAsBytes(pickedFile.bytes!);
-          return tempFile;
-        }
+      if (result != null && result.files.single.path != null) {
+        return File(result.files.single.path!);
       }
       return null;
     } catch (e, st) {
@@ -235,33 +226,6 @@ class DataBackupService {
     }
   }
 
-  /// 5. Get all local backup files saved inside app storage, newest first.
-  Future<List<File>> getLocalBackupFiles() async {
-    try {
-      final backupDir = await _getDefaultDirectory();
-      if (!await backupDir.exists()) return [];
-
-      final files = backupDir
-          .listSync()
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.zip'))
-          .toList();
-
-      files.sort((a, b) => b.lastModifiedSync().compareTo(a.lastModifiedSync()));
-      return files;
-    } catch (e) {
-      Log.e('Failed to list local backup files: $e', label: 'Backup Error');
-      return [];
-    }
-  }
-
-  /// Returns the most recent local backup file in app storage, or null if none exist.
-  Future<File?> getLatestLocalBackupFile() async {
-    final files = await getLocalBackupFiles();
-    if (files.isEmpty) return null;
-    return files.first;
-  }
-
   // ---------------------------------------------------------------------------
   // PRIVATE HELPERS
   // ---------------------------------------------------------------------------
@@ -325,27 +289,6 @@ class DataBackupService {
     final transactions = (await _db.transactionDao.getAllTransactions())
         .map((e) => e.toMap())
         .toList();
-    final debts = (await _db.select(_db.debts).get())
-        .map((e) => e.toMap())
-        .toList();
-    final debtPayments = (await _db.select(_db.debtPayments).get())
-        .map((e) => e.toMap())
-        .toList();
-    final khumsYears = (await _db.select(_db.khumsYears).get())
-        .map((e) => e.toMap())
-        .toList();
-    final khumsMoneySources = (await _db.select(_db.khumsMoneySources).get())
-        .map((e) => e.toMap())
-        .toList();
-    final khumsInstallments = (await _db.select(_db.khumsInstallments).get())
-        .map((e) => e.toMap())
-        .toList();
-    final plannedPurchases = (await _db.select(_db.plannedPurchases).get())
-        .map((e) => e.toMap())
-        .toList();
-    final userActivities = (await _db.userActivityDao.getAllActivities())
-        .map((e) => e.toMap())
-        .toList();
 
     return BackupData(
       users: users,
@@ -355,33 +298,19 @@ class DataBackupService {
       goals: goals,
       checklistItems: checklistItems,
       transactions: transactions,
-      debts: debts,
-      debtPayments: debtPayments,
-      khumsYears: khumsYears,
-      khumsMoneySources: khumsMoneySources,
-      khumsInstallments: khumsInstallments,
-      plannedPurchases: plannedPurchases,
-      userActivities: userActivities,
     );
   }
 
   Future<void> _importJsonToDatabase(BackupData data) async {
     await _db.clearAllTables();
     await _db.insertAllData(
-      usersData: data.users,
-      categoriesData: data.categories,
-      walletsData: data.wallets,
-      budgetsData: data.budgets,
-      goalsData: data.goals,
-      checklistItemsData: data.checklistItems,
-      transactionsData: data.transactions,
-      debtsData: data.debts,
-      debtPaymentsData: data.debtPayments,
-      khumsYearsData: data.khumsYears,
-      khumsMoneySourcesData: data.khumsMoneySources,
-      khumsInstallmentsData: data.khumsInstallments,
-      plannedPurchasesData: data.plannedPurchases,
-      userActivitiesData: data.userActivities,
+      data.users,
+      data.categories,
+      data.wallets,
+      data.budgets,
+      data.goals,
+      data.checklistItems,
+      data.transactions,
     );
   }
 

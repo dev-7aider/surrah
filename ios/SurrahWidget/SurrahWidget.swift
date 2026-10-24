@@ -14,12 +14,6 @@ struct WidgetTransaction: Identifiable, Decodable {
     var isExpense: Bool {
         return type.lowercased() == "expense"
     }
-    var isIncome: Bool {
-        return type.lowercased() == "income"
-    }
-    var isTransfer: Bool {
-        return type.lowercased() == "transfer"
-    }
 }
 
 // MARK: - Timeline Entry
@@ -143,8 +137,8 @@ struct Provider: TimelineProvider {
             walletName: walletName,
             walletBalanceFormatted: hideBalance ? "•••• \(currencySymbol)" : balanceStr!,
             currencySymbol: currencySymbol,
-            todayIncomeFormatted: todayIncomeStr!,
-            todayExpensesFormatted: todayExpensesStr!,
+            todayIncomeFormatted: hideBalance ? "•••• \(currencySymbol)" : todayIncomeStr!,
+            todayExpensesFormatted: hideBalance ? "•••• \(currencySymbol)" : todayExpensesStr!,
             incomeTodayLabel: incomeTodayLabel,
             expensesTodayLabel: expensesTodayLabel,
             recentTransactionsLabel: recentTransactionsLabel,
@@ -181,7 +175,7 @@ struct SmallWidgetView: View {
     let entry: FinancialWidgetEntry
 
     var body: some View {
-        Link(destination: URL(string: "surrah://manage-wallets")!) {
+        Link(destination: URL(string: "pockaw://manage-wallets")!) {
             VStack(alignment: entry.isRtl ? .trailing : .leading, spacing: 0) {
                 if !entry.hasActiveWallet {
                     Spacer()
@@ -231,7 +225,7 @@ struct SmallWidgetView: View {
                     
                     // Quick Expense & Income Links
                     HStack(spacing: 6) {
-                        Link(destination: URL(string: "surrah://add_transaction?type=expense")!) {
+                        Link(destination: URL(string: "pockaw://add_transaction?type=expense")!) {
                             HStack(spacing: 3) {
                                 Image(systemName: "minus.circle.fill")
                                     .font(.system(size: 9))
@@ -245,7 +239,7 @@ struct SmallWidgetView: View {
                             .cornerRadius(6)
                         }
                         
-                        Link(destination: URL(string: "surrah://add_transaction?type=income")!) {
+                        Link(destination: URL(string: "pockaw://add_transaction?type=income")!) {
                             HStack(spacing: 3) {
                                 Image(systemName: "plus.circle.fill")
                                     .font(.system(size: 9))
@@ -295,7 +289,7 @@ struct MediumWidgetView: View {
             } else {
                 // Top Row: Active Wallet Header & Balance
                 HStack(alignment: .top) {
-                    Link(destination: URL(string: "surrah://manage-wallets")!) {
+                    Link(destination: URL(string: "pockaw://manage-wallets")!) {
                         VStack(alignment: entry.isRtl ? .trailing : .leading, spacing: 2) {
                             HStack(spacing: 5) {
                                 Image(systemName: "creditcard.fill")
@@ -318,7 +312,7 @@ struct MediumWidgetView: View {
                     
                     // Quick Action Action Buttons: Expense, Income, Transfer
                     HStack(spacing: 5) {
-                        Link(destination: URL(string: "surrah://add_transaction?type=expense")!) {
+                        Link(destination: URL(string: "pockaw://add_transaction?type=expense")!) {
                             HStack(spacing: 2) {
                                 Text("-")
                                     .font(.system(size: 13, weight: .black))
@@ -332,7 +326,7 @@ struct MediumWidgetView: View {
                             .cornerRadius(8)
                         }
                         
-                        Link(destination: URL(string: "surrah://add_transaction?type=income")!) {
+                        Link(destination: URL(string: "pockaw://add_transaction?type=income")!) {
                             HStack(spacing: 2) {
                                 Text("+")
                                     .font(.system(size: 13, weight: .black))
@@ -346,7 +340,7 @@ struct MediumWidgetView: View {
                             .cornerRadius(8)
                         }
 
-                        Link(destination: URL(string: "surrah://add_transaction?type=transfer")!) {
+                        Link(destination: URL(string: "pockaw://add_transaction?type=transfer")!) {
                             HStack(spacing: 2) {
                                 Image(systemName: "arrow.left.arrow.right")
                                     .font(.system(size: 8, weight: .bold))
@@ -438,7 +432,7 @@ struct LargeWidgetView: View {
     var body: some View {
         VStack(alignment: entry.isRtl ? .trailing : .leading, spacing: 8) {
             // Header Row: Wallet Name & Balance Link
-            Link(destination: URL(string: "surrah://manage-wallets")!) {
+            Link(destination: URL(string: "pockaw://manage-wallets")!) {
                 HStack {
                     HStack(spacing: 6) {
                         Image(systemName: "creditcard.fill")
@@ -527,18 +521,15 @@ struct LargeWidgetView: View {
                     Spacer()
                 } else {
                     ForEach(entry.recentTransactions.prefix(3)) { tx in
-                        let txColor = tx.isIncome ? SarraTheme.incomeGreen : (tx.isTransfer ? SarraTheme.transferBlue : SarraTheme.expenseRed)
-                        let txIcon = tx.isIncome ? "banknote.fill" : (tx.isTransfer ? "arrow.left.arrow.right" : "cart.fill")
-
-                        Link(destination: URL(string: "surrah://transaction/\(tx.id)")!) {
+                        Link(destination: URL(string: "pockaw://transaction/\(tx.id)")!) {
                             HStack(spacing: 7) {
                                 Circle()
-                                    .fill(txColor.opacity(0.15))
+                                    .fill(tx.isExpense ? SarraTheme.expenseRed.opacity(0.15) : SarraTheme.incomeGreen.opacity(0.15))
                                     .frame(width: 22, height: 22)
                                     .overlay(
-                                        Image(systemName: txIcon)
+                                        Image(systemName: tx.isExpense ? "cart.fill" : "banknote.fill")
                                             .font(.system(size: 10))
-                                            .foregroundColor(txColor)
+                                            .foregroundColor(tx.isExpense ? SarraTheme.expenseRed : SarraTheme.incomeGreen)
                                     )
                                 
                                 VStack(alignment: .leading, spacing: 1) {
@@ -550,14 +541,13 @@ struct LargeWidgetView: View {
                                         .font(.system(size: 9))
                                         .foregroundColor(SarraTheme.neutralSubtext)
                                         .lineLimit(1)
-                                
                                 }
                                 
                                 Spacer()
                                 
                                 Text(tx.amount_formatted)
                                     .font(.system(size: 11, weight: .bold, design: .rounded))
-                                    .foregroundColor(txColor)
+                                    .foregroundColor(tx.isExpense ? SarraTheme.expenseRed : SarraTheme.incomeGreen)
                                     .lineLimit(1)
                             }
                             .padding(.horizontal, 7)
@@ -575,7 +565,7 @@ struct LargeWidgetView: View {
             
             // Bottom Action Bar: [Expense] [Income] [Transfer]
             HStack(spacing: 6) {
-                Link(destination: URL(string: "surrah://add_transaction?type=expense")!) {
+                Link(destination: URL(string: "pockaw://add_transaction?type=expense")!) {
                     HStack(spacing: 3) {
                         Text("-")
                             .font(.system(size: 13, weight: .black))
@@ -589,7 +579,7 @@ struct LargeWidgetView: View {
                     .cornerRadius(8)
                 }
 
-                Link(destination: URL(string: "surrah://add_transaction?type=income")!) {
+                Link(destination: URL(string: "pockaw://add_transaction?type=income")!) {
                     HStack(spacing: 3) {
                         Text("+")
                             .font(.system(size: 13, weight: .black))
@@ -603,7 +593,7 @@ struct LargeWidgetView: View {
                     .cornerRadius(8)
                 }
 
-                Link(destination: URL(string: "surrah://add_transaction?type=transfer")!) {
+                Link(destination: URL(string: "pockaw://add_transaction?type=transfer")!) {
                     HStack(spacing: 3) {
                         Image(systemName: "arrow.left.arrow.right")
                             .font(.system(size: 9, weight: .bold))

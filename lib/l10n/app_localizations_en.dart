@@ -876,14 +876,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Which account should this amount be deducted from?';
 
   @override
-  String get deductFromAccountOption =>
-      'Deduct amount from an existing account';
-
-  @override
-  String get recordDebtOnlyLendingOption =>
-      'Record as debt only (without deducting from any account - previous debt)';
-
-  @override
   String get whichAccountReceiveBorrowedAmount =>
       'Which account should receive this amount?';
 
@@ -1510,95 +1502,4 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get noPurchasedItemsFound =>
       'No purchased items match the selected filter';
-
-  @override
-  String get homeScreenWidget => 'Home Screen Widget';
-
-  @override
-  String get addWidgetTitle => 'SURRAH on Your Home Screen';
-
-  @override
-  String get addWidgetSubtitle =>
-      'Track your balance, today\'s spending, and log transactions in one tap without opening the app.';
-
-  @override
-  String get instantAccessTitle => 'Instant access';
-
-  @override
-  String get instantAccessSubtitle => 'Check your balance in seconds';
-
-  @override
-  String get stayOnTopTitle => 'Stay on top';
-
-  @override
-  String get stayOnTopSubtitle => 'See today\'s income and expenses';
-
-  @override
-  String get securePrivateTitle => 'Secure & private';
-
-  @override
-  String get securePrivateSubtitle => 'Your data stays on your device';
-
-  @override
-  String get widgetProTipsTitle => 'Smart Pro Tips';
-
-  @override
-  String get widgetTipSyncTitle => 'Instant Auto-Sync';
-
-  @override
-  String get widgetTipSyncSubtitle =>
-      'Your balance and expenses update automatically with zero battery drain';
-
-  @override
-  String get widgetTipQuickAddTitle => '1-Tap Quick Action';
-
-  @override
-  String get widgetTipQuickAddSubtitle =>
-      'Tap the (+) button on the widget to jump straight into logging a transaction';
-
-  @override
-  String get widgetTipPrivacyTitle => 'Private & On-Device';
-
-  @override
-  String get widgetTipPrivacySubtitle =>
-      'Your financial records stay strictly encrypted on your phone';
-
-  @override
-  String get widgetProTipLabel => 'Smart Tip';
-
-  @override
-  String get widgetProTipCallout =>
-      'Place the widget on your primary home screen to stay mindful of your daily budget before making purchases!';
-
-  @override
-  String get widgetNewFeatureBadge => 'New & Featured';
-
-  @override
-  String get addWidgetButton => 'Add Widget to Screen';
-
-  @override
-  String get maybeLater => 'Maybe Later';
-
-  @override
-  String get quickAccessBadge => 'Quick access to what matters';
-
-  @override
-  String get widgetPinnedSuccess => 'Widget added to your Home Screen';
-
-  @override
-  String get howToAddWidgetTitle => 'How to Add on iOS';
-
-  @override
-  String get iosStep1 =>
-      'Go to your Home Screen, touch and hold an empty area until apps jiggle';
-
-  @override
-  String get iosStep2 => 'Tap the \'+\' button in the upper corner';
-
-  @override
-  String get iosStep3 =>
-      'Search for \'SURRAH\', choose your preferred size and tap \'Add Widget\'';
-
-  @override
-  String get gotIt => 'Got it';
 }
