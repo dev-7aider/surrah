@@ -25,6 +25,7 @@ import 'package:pockaw/core/localization/locale_provider.dart';
 import 'package:pockaw/core/services/widget_service/presentation/add_widget_prompt_bottom_sheet.dart';
 import 'package:pockaw/features/currency_picker/data/models/currency.dart';
 import 'package:pockaw/features/currency_picker/presentation/riverpod/currency_picker_provider.dart';
+import 'package:pockaw/features/dashboard/presentation/riverpod/dashboard_preferences_provider.dart';
 import 'package:pockaw/l10n/app_localizations.dart';
 import 'package:pockaw/features/settings/presentation/components/language_selector_dialog.dart';
 import 'package:pockaw/features/wallet/data/model/wallet_model.dart';

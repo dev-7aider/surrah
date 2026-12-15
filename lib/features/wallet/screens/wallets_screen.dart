@@ -9,6 +9,7 @@ import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
 import 'package:pockaw/core/extensions/double_extension.dart';
 import 'package:pockaw/core/extensions/popup_extension.dart';
+import 'package:pockaw/features/currency_picker/data/sources/currency_local_source.dart';
 import 'package:pockaw/features/currency_picker/presentation/riverpod/currency_picker_provider.dart';
 import 'package:pockaw/features/wallet/data/model/wallet_model.dart';
 import 'package:pockaw/features/wallet/riverpod/wallet_providers.dart';
@@ -64,7 +65,9 @@ class WalletsScreen extends ConsumerWidget {
 
                   final selectedCurrency = defaultCurrencies.firstWhere(
                     (currency) => currency.isoCode == wallet.currency,
-                    orElse: () => defaultCurrencies.first,
+                    orElse: () => defaultCurrencies.isNotEmpty
+                        ? defaultCurrencies.first
+                        : CurrencyLocalDataSource.dummy,
                   );
 
                   WidgetsBinding.instance.addPostFrameCallback((_) {

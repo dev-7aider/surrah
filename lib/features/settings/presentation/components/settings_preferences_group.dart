@@ -7,7 +7,9 @@ class SettingsPreferencesGroup extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final currentLocale = ref.watch(localeNotifierProvider);
     final selectedCurrency = ref.watch(currencyProvider);
+    final dashboardPrefs = ref.watch(dashboardPreferencesProvider);
     final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final langText = currentLocale == null
         ? l10n.systemDefault
         : (currentLocale.languageCode == 'ar' ? l10n.arabic : l10n.english);
@@ -43,6 +45,16 @@ class SettingsPreferencesGroup extends ConsumerWidget {
           label: l10n.notifications,
           icon: HugeIcons.strokeRoundedNotification01,
           onTap: () => context.push(Routes.notificationSettings),
+        ),
+        MenuTileButton(
+          label: isArabic ? 'تخصيص الشاشة الرئيسية' : 'Customize Home Screen',
+          subtitle: Text(
+            isArabic
+                ? 'إظهار وإخفاء وترتيب المحتوى (${dashboardPrefs.visibleCount}/${dashboardPrefs.totalCount})'
+                : 'Show, hide & reorder sections (${dashboardPrefs.visibleCount}/${dashboardPrefs.totalCount})',
+          ),
+          icon: HugeIcons.strokeRoundedHome01,
+          onTap: () => context.push(Routes.dashboardCustomization),
         ),
         MenuTileButton(
           label: l10n.homeScreenWidget,

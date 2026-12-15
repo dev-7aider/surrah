@@ -23,7 +23,9 @@ import 'package:pockaw/core/utils/color_generator.dart';
 import 'package:pockaw/l10n/app_localizations.dart';
 import 'package:pockaw/features/authentication/presentation/riverpod/auth_provider.dart';
 import 'package:pockaw/features/category/data/model/category_model.dart';
+import 'package:pockaw/features/currency_picker/data/sources/currency_local_source.dart';
 import 'package:pockaw/features/currency_picker/presentation/riverpod/currency_picker_provider.dart';
+import 'package:pockaw/features/dashboard/presentation/riverpod/dashboard_preferences_provider.dart';
 import 'package:pockaw/features/debt/presentation/components/debt_dashboard_holder.dart';
 import 'package:pockaw/features/khums/presentation/components/khums_dashboard_holder.dart';
 import 'package:pockaw/features/notifications/presentation/riverpod/notifications_provider.dart';
@@ -53,11 +55,48 @@ part '../components/recent_transaction_list.dart';
 part '../components/spending_progress_chart.dart';
 part '../components/transaction_card.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends ConsumerWidget {
   const DashboardScreen({super.key});
 
+  Widget _buildSection(DashboardSection section) {
+    switch (section) {
+      case DashboardSection.balanceCard:
+        return const Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
+          child: BalanceCard(),
+        );
+      case DashboardSection.cashFlow:
+        return const Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
+          child: CashFlowCards(),
+        );
+      case DashboardSection.spendingProgress:
+        return const Padding(
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
+          child: SpendingProgressChart(),
+        );
+      case DashboardSection.pinnedGoals:
+        return const GoalPinnedHolder();
+      case DashboardSection.debts:
+        return const DebtDashboardHolder();
+      case DashboardSection.khums:
+        return const KhumsDashboardHolder();
+      case DashboardSection.plannedPurchases:
+        return const PlannedPurchasesDashboardHolder();
+      case DashboardSection.recentTransactions:
+        return const RecentTransactionList();
+      case DashboardSection.analyticReports:
+        return const AnalyticChartReports();
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final visibleSections = ref.watch(
+      dashboardPreferencesProvider.select((p) => p.visibleSections),
+    );
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+
     return SafeArea(
       top: false,
       child: Scaffold(
@@ -66,39 +105,105 @@ class DashboardScreen extends StatelessWidget {
           preferredSize: Size.fromHeight(85),
           child: Header(),
         ),
-        body: ListView(
-          padding: EdgeInsets.only(bottom: 100),
-          children: [
-            Container(
-              margin: const EdgeInsets.fromLTRB(
-                AppSpacing.spacing16,
-                0,
-                AppSpacing.spacing16,
-                AppSpacing.spacing20,
+        body: visibleSections.isEmpty
+            ? Center(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.spacing32,
+                    AppSpacing.spacing16,
+                    AppSpacing.spacing32,
+                    100,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 76,
+                        height: 76,
+                        decoration: BoxDecoration(
+                          color: context.purpleBackground,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: context.purpleBorderLighter,
+                          ),
+                        ),
+                        child: Center(
+                          child: HugeIcon(
+                            icon: HugeIcons.strokeRoundedHome01,
+                            color: context.purpleIcon,
+                            size: 34,
+                          ),
+                        ),
+                      ),
+                      const Gap(AppSpacing.spacing16),
+                      Text(
+                        isArabic
+                            ? 'تم إخفاء جميع أقسام الرئيسية'
+                            : 'All home sections are hidden',
+                        style: AppTextStyles.heading6,
+                        textAlign: TextAlign.center,
+                      ),
+                      const Gap(AppSpacing.spacing8),
+                      Text(
+                        isArabic
+                            ? 'يمكنك اختيار المحتوى الذي ترغب بإظهاره في الشاشة الرئيسية من إعدادات التخصيص.'
+                            : 'Choose which sections you want to display on your Home Screen from customization settings.',
+                        style: AppTextStyles.body4.copyWith(
+                          color: context.secondaryText,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                      const Gap(AppSpacing.spacing20),
+                      OutlinedButton.icon(
+                        onPressed: () =>
+                            context.push(Routes.dashboardCustomization),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor:
+                              Theme.of(context).colorScheme.primary,
+                          side: BorderSide(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.45),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(AppRadius.radius12),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.spacing20,
+                            vertical: AppSpacing.spacing12,
+                          ),
+                        ),
+                        icon: HugeIcon(
+                          icon: HugeIcons.strokeRoundedSettings01,
+                          size: 18,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        label: Text(
+                          isArabic
+                              ? 'تخصيص الشاشة الرئيسية'
+                              : 'Customize Home Screen',
+                          style: AppTextStyles.body3.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.only(bottom: 100),
+                itemCount: visibleSections.length,
+                itemBuilder: (context, index) {
+                  final section = visibleSections[index];
+                  return KeyedSubtree(
+                    key: ValueKey(section.name),
+                    child: _buildSection(section),
+                  );
+                },
+                separatorBuilder: (context, index) =>
+                    const Gap(AppSpacing.spacing12),
               ),
-              child: const Column(
-                children: [
-                  BalanceCard(),
-                  Gap(AppSpacing.spacing12),
-                  CashFlowCards(),
-                  Gap(AppSpacing.spacing12),
-                  SpendingProgressChart(),
-                ],
-              ),
-            ),
-            const GoalPinnedHolder(),
-            Gap(AppSpacing.spacing12),
-            const DebtDashboardHolder(),
-            Gap(AppSpacing.spacing12),
-            const KhumsDashboardHolder(),
-            Gap(AppSpacing.spacing12),
-            const PlannedPurchasesDashboardHolder(),
-            Gap(AppSpacing.spacing12),
-            const RecentTransactionList(),
-            Gap(AppSpacing.spacing12),
-            const AnalyticChartReports(),
-          ],
-        ),
       ),
     );
   }

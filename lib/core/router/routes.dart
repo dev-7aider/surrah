@@ -27,6 +27,7 @@ class Routes {
   static const String developerPortal = '/developer-portal';
   static const String notifications = '/notifications';
   static const String notificationSettings = '/notification-settings';
+  static const String dashboardCustomization = '/dashboard-customization';
 
   /// Basic monthly reports
   static const String basicMonthlyReports = '/basic-monthly-reports';

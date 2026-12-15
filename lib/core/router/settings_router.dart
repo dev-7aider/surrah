@@ -5,6 +5,7 @@ import 'package:pockaw/features/developer_portal/presentation/screens/developer_
 import 'package:pockaw/features/notifications/presentation/screens/notifications_screen.dart';
 import 'package:pockaw/features/settings/presentation/screens/account_deletion_screen.dart';
 import 'package:pockaw/features/settings/presentation/screens/backup_restore_screen.dart';
+import 'package:pockaw/features/settings/presentation/screens/dashboard_customization_screen.dart';
 import 'package:pockaw/features/settings/presentation/screens/notification_settings_screen.dart';
 import 'package:pockaw/features/settings/presentation/screens/personal_details_screen.dart';
 import 'package:pockaw/features/settings/presentation/screens/settings_screen.dart';
@@ -20,6 +21,10 @@ class SettingsRouter {
     GoRoute(
       path: Routes.notificationSettings,
       builder: (context, state) => const NotificationSettingsScreen(),
+    ),
+    GoRoute(
+      path: Routes.dashboardCustomization,
+      builder: (context, state) => const DashboardCustomizationScreen(),
     ),
     GoRoute(
       path: Routes.settings,

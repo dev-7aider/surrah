@@ -13,7 +13,9 @@ class WalletAmountEditButton extends ConsumerWidget {
         if (activeWallet != null) {
           final selectedCurrency = defaultCurrencies.firstWhere(
             (currency) => currency.isoCode == activeWallet.currency,
-            orElse: () => defaultCurrencies.first,
+            orElse: () => defaultCurrencies.isNotEmpty
+                ? defaultCurrencies.first
+                : CurrencyLocalDataSource.dummy,
           );
 
           ref.read(currencyProvider.notifier).setCurrency(selectedCurrency);
