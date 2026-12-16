@@ -53,13 +53,18 @@ class CustomTextField extends TextField {
                : Padding(
                    padding: const EdgeInsets.only(top: 6),
                    child: Row(
+                     mainAxisSize: MainAxisSize.min,
                      children: [
-                       Text(
-                         label,
-                         style: AppTextStyles.body3.bold.copyWith(
-                           color: onTap != null
-                               ? context?.formButtonLabelTextColor
-                               : context?.formLabelTextColor,
+                       Flexible(
+                         child: Text(
+                           label,
+                           maxLines: 1,
+                           overflow: TextOverflow.ellipsis,
+                           style: AppTextStyles.body3.bold.copyWith(
+                             color: onTap != null
+                                 ? context?.formButtonLabelTextColor
+                                 : context?.formLabelTextColor,
+                           ),
                          ),
                        ),
                        if (isRequired) const Gap(AppSpacing.spacing4),

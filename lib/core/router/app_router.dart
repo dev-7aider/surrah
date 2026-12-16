@@ -14,13 +14,14 @@ import 'package:pockaw/core/router/planned_purchases_router.dart';
 import 'package:pockaw/core/router/report_router.dart';
 import 'package:pockaw/core/router/routes.dart';
 import 'package:pockaw/core/router/settings_router.dart';
+import 'package:pockaw/core/router/subscription_router.dart';
 import 'package:pockaw/core/router/transaction_router.dart';
 import 'package:pockaw/core/router/wallet_router.dart';
 import 'package:pockaw/features/splash/presentation/screens/splash_screen.dart';
 
 final rootNavKey = GlobalKey<NavigatorState>();
 
-GoRouter createRouter({String initialLocation = Routes.main}) {
+GoRouter createRouter({String initialLocation = Routes.splash}) {
   return GoRouter(
     navigatorKey: rootNavKey,
     initialLocation: initialLocation,
@@ -45,6 +46,7 @@ GoRouter createRouter({String initialLocation = Routes.main}) {
       ...DebtRouter.routes,
       ...KhumsRouter.routes,
       ...PlannedPurchasesRouter.routes,
+      ...SubscriptionRouter.routes,
       ...SettingsRouter.routes,
       ...CurrencyRouter.routes,
       ...WalletRouter.routes,
@@ -55,7 +57,7 @@ GoRouter createRouter({String initialLocation = Routes.main}) {
 
 GoRouter router = createRouter();
 
-void initRouter({String initialLocation = Routes.main}) {
+void initRouter({String initialLocation = Routes.splash}) {
   router = createRouter(initialLocation: initialLocation);
 }
 

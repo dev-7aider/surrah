@@ -6,6 +6,7 @@ import 'package:pockaw/core/database/daos/category_dao.dart';
 import 'package:pockaw/core/database/daos/debt_dao.dart';
 import 'package:pockaw/core/database/daos/khums_dao.dart';
 import 'package:pockaw/core/database/daos/planned_purchase_dao.dart';
+import 'package:pockaw/core/database/daos/subscription_dao.dart';
 import 'package:pockaw/core/database/daos/transaction_dao.dart';
 import 'package:pockaw/core/database/daos/checklist_item_dao.dart';
 import 'package:pockaw/core/database/daos/goal_dao.dart';
@@ -20,6 +21,7 @@ import 'package:pockaw/core/database/tables/khums_installments_table.dart';
 import 'package:pockaw/core/database/tables/khums_money_sources_table.dart';
 import 'package:pockaw/core/database/tables/khums_years_table.dart';
 import 'package:pockaw/core/database/tables/planned_purchases_table.dart';
+import 'package:pockaw/core/database/tables/subscriptions_table.dart';
 import 'package:pockaw/core/database/tables/transaction_table.dart';
 import 'package:pockaw/core/database/tables/checklist_item_table.dart';
 import 'package:pockaw/core/database/tables/goal_table.dart';
@@ -48,6 +50,7 @@ part 'pockaw_database.g.dart';
     KhumsMoneySources,
     KhumsInstallments,
     PlannedPurchases,
+    Subscriptions,
   ],
   daos: [
     UserDao,
@@ -61,13 +64,14 @@ part 'pockaw_database.g.dart';
     DebtDao,
     KhumsDao,
     PlannedPurchaseDao,
+    SubscriptionDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _openConnection());
 
   @override
-  int get schemaVersion => 16; // Increment schema version to 16 for PlannedPurchases feature
+  int get schemaVersion => 17; // Increment schema version to 17 for Subscriptions feature
 
   @override
   MigrationStrategy get migration {
@@ -156,6 +160,15 @@ class AppDatabase extends _$AppDatabase {
             Log.d('PlannedPurchases table migration check: $e', label: 'database');
           }
         }
+
+        if (from < 17) {
+          Log.i('Creating Subscriptions table for schema v17...', label: 'database');
+          try {
+            await m.createTable(subscriptions);
+          } catch (e) {
+            Log.d('Subscriptions table migration check: $e', label: 'database');
+          }
+        }
       },
     );
   }
@@ -232,6 +245,7 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _deleteAllKhumsMoneySources() => delete(khumsMoneySources).go();
   Future<void> _deleteAllKhumsYears() => delete(khumsYears).go();
   Future<void> _deleteAllPlannedPurchases() => delete(plannedPurchases).go();
+  Future<void> _deleteAllSubscriptions() => delete(subscriptions).go();
 
   /// Clears all data from all tables in the correct order to respect foreign key constraints.
   Future<void> clearAllTables() async {
@@ -244,6 +258,7 @@ class AppDatabase extends _$AppDatabase {
       await _deleteAllKhumsMoneySources();
       await _deleteAllKhumsYears();
       await _deleteAllPlannedPurchases();
+      await _deleteAllSubscriptions();
       await _deleteAllChecklistItems();
       await _deleteAllBudgets();
       await _deleteAllTransactions();
@@ -272,6 +287,7 @@ class AppDatabase extends _$AppDatabase {
     List<Map<String, dynamic>> khumsMoneySourcesData = const [],
     List<Map<String, dynamic>> khumsInstallmentsData = const [],
     List<Map<String, dynamic>> plannedPurchasesData = const [],
+    List<Map<String, dynamic>> subscriptionsData = const [],
     List<Map<String, dynamic>> userActivitiesData = const [],
   }) async {
     Log.i('Inserting all data into database...', label: 'database');
@@ -365,6 +381,16 @@ class AppDatabase extends _$AppDatabase {
             plannedPurchases,
             plannedPurchasesData
                 .map((e) => PlannedPurchase.fromJson(e))
+                .toList(),
+          ),
+        );
+      }
+      if (subscriptionsData.isNotEmpty) {
+        await batch(
+          (b) => b.insertAll(
+            subscriptions,
+            subscriptionsData
+                .map((e) => SubscriptionEntry.fromJson(e))
                 .toList(),
           ),
         );

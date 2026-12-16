@@ -47,4 +47,9 @@ class Routes {
   /// Planned Purchases / Smart Shopping List
   static const String plannedPurchases = '/planned-purchases';
   static const String plannedPurchasesHistory = '/planned-purchases-history';
+
+  /// Subscriptions
+  static const String subscriptions = '/subscriptions';
+  static const String subscriptionDetails = '/subscription-details';
+  static const String subscriptionForm = '/subscription-form';
 }

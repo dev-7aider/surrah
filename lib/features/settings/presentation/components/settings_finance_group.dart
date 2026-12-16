@@ -6,6 +6,7 @@ class SettingsFinanceGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     return SettingsGroupHolder(
       title: l10n.overview,
       settingTiles: [
@@ -23,6 +24,16 @@ class SettingsFinanceGroup extends StatelessWidget {
           label: l10n.debts,
           icon: HugeIcons.strokeRoundedUserGroup,
           onTap: () => context.push(Routes.debtList),
+        ),
+        MenuTileButton(
+          label: isArabic ? 'الاشتراكات' : 'Subscriptions',
+          icon: HugeIcons.strokeRoundedRepeat,
+          onTap: () => context.push(Routes.subscriptions),
+        ),
+        MenuTileButton(
+          label: l10n.plannedPurchases,
+          icon: HugeIcons.strokeRoundedShoppingBag01,
+          onTap: () => context.push(Routes.plannedPurchases),
         ),
         MenuTileButton(
           label: l10n.khums,

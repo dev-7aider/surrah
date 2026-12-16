@@ -4,6 +4,7 @@ import 'package:hugeicons/hugeicons.dart';
 enum NotificationType {
   budget,
   debt,
+  subscription,
   reminder,
   khums,
   goal,
@@ -15,6 +16,8 @@ enum NotificationType {
         return 'الميزانية';
       case NotificationType.debt:
         return 'الديون';
+      case NotificationType.subscription:
+        return 'الاشتراكات';
       case NotificationType.reminder:
         return 'تذكير';
       case NotificationType.khums:
@@ -32,6 +35,8 @@ enum NotificationType {
         return 'Budget';
       case NotificationType.debt:
         return 'Debt';
+      case NotificationType.subscription:
+        return 'Subscription';
       case NotificationType.reminder:
         return 'Reminder';
       case NotificationType.khums:
@@ -49,6 +54,8 @@ enum NotificationType {
         return HugeIcons.strokeRoundedPieChart02;
       case NotificationType.debt:
         return HugeIcons.strokeRoundedCoins01;
+      case NotificationType.subscription:
+        return HugeIcons.strokeRoundedRepeat;
       case NotificationType.reminder:
         return HugeIcons.strokeRoundedCalendar03;
       case NotificationType.khums:
@@ -66,6 +73,8 @@ enum NotificationType {
         return const Color(0xFFF59E0B); // Amber / Orange
       case NotificationType.debt:
         return const Color(0xFFEF4444); // Red
+      case NotificationType.subscription:
+        return const Color(0xFF3B82F6); // Blue
       case NotificationType.reminder:
         return const Color(0xFF8B5CF6); // Purple
       case NotificationType.khums:

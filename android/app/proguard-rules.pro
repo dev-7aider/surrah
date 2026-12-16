@@ -14,6 +14,12 @@
 -keep class es.antonborri.home_widget.** { *; }
 -keep class com.haider.surrah.** { *; }
 
+# Local Notifications & Gson TypeToken ProGuard Rules (prevents R8 stripping scheduled notifications)
+-keep class com.dexterous.** { *; }
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keepattributes Signature, InnerClasses, EnclosingMethod
+
 # AndroidX and Material
 -dontwarn androidx.**
 -dontwarn com.google.android.play.core.**

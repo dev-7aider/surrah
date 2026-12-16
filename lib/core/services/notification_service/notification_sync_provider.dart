@@ -8,6 +8,8 @@ import 'package:pockaw/core/database/database_provider.dart';
 import 'package:pockaw/core/database/pockaw_database.dart';
 import 'package:pockaw/core/extensions/double_extension.dart';
 import 'package:pockaw/core/localization/locale_provider.dart';
+import 'package:pockaw/core/router/app_router.dart';
+import 'package:pockaw/core/router/routes.dart';
 import 'package:pockaw/core/services/notification_service/notification_preferences.dart';
 import 'package:pockaw/core/services/notification_service/notification_service.dart';
 import 'package:pockaw/features/debt/data/enum/debt_type.dart';
@@ -25,6 +27,7 @@ class _Ids {
   static const khumsYearBase = 20000; // + id*2
   static const khumsInstallmentBase = 30000; // + id
   static const purchaseBase = 40000; // + id
+  static const subscriptionBase = 44000; // + id*2 (+0 before expiry, +1 due day)
   static const budgetBase = 50000; // + id*2 (+0 at 80%, +1 at 100%)
   static const goalBase = 60000; // + id*2 (+0 at 50%, +1 at 100%)
 
@@ -51,6 +54,7 @@ final autoNotificationSyncProvider = Provider<void>((ref) {
     db.goalDao.watchAllGoals().listen((_) => service.requestSync(checkAlerts: true)),
     db.khumsDao.watchAllKhumsYears().listen((_) => service.requestSync()),
     db.plannedPurchaseDao.watchActivePurchases().listen((_) => service.requestSync()),
+    db.subscriptionDao.watchAllSubscriptions().listen((_) => service.requestSync()),
   ];
 
   ref.onDispose(() {
@@ -61,7 +65,10 @@ final autoNotificationSyncProvider = Provider<void>((ref) {
   });
 
   Future.delayed(const Duration(seconds: 3), () {
-    NotificationService.consumeLaunchPayload();
+    final currentPath = router.state.uri.toString();
+    if (currentPath != Routes.splash && currentPath != Routes.onboarding) {
+      NotificationService.consumeLaunchPayload();
+    }
     service.requestSync(checkAlerts: true);
   });
 });
@@ -133,6 +140,7 @@ class NotificationSyncService {
 
     if (p.dailyReminder) await _scheduleDaily(p, now);
     if (p.debtReminders) await _scheduleDebts(now);
+    if (p.subscriptionReminders) await _scheduleSubscriptions(now);
     if (p.khumsReminders) await _scheduleKhums(now);
     if (p.goalsAndPurchases) await _schedulePurchases(now);
     if (p.monthlyReport) await _scheduleMonthly(now);
@@ -210,6 +218,62 @@ class NotificationSyncService {
             : _t('اليوم موعد استرجاع $amount من ${d.personName}',
                 'Today: collect $amount from ${d.personName}'),
         at: DateTime(due.year, due.month, due.day, 10, 0),
+        channel: NotificationChannel.commitments,
+        payload: payload,
+      );
+    }
+  }
+
+  Future<void> _scheduleSubscriptions(DateTime now) async {
+    final subs = await db.subscriptionDao.watchAllSubscriptions().first;
+    for (final s in subs) {
+      if (s.id == null || !s.isActive || !s.reminderEnabled) continue;
+      final end = s.endDate;
+      final amount = _money(s.amount, s.currency);
+      final cycleText = s.cycle.label(isArabic: _ar);
+      final payload = '/subscription-details/${s.id}';
+
+      if (s.remindBeforeDays > 0) {
+        final before = DateTime(end.year, end.month, end.day, 10, 0)
+            .subtract(Duration(days: s.remindBeforeDays));
+        final daysAr = s.remindBeforeDays == 1
+            ? 'يوم واحد'
+            : s.remindBeforeDays == 2
+                ? 'يومين'
+                : '${s.remindBeforeDays} أيام';
+        await NotificationService.schedule(
+          id: _Ids.subscriptionBase + s.id! * 2,
+          title: _t('قرب انتهاء اشتراك 🔔', 'Subscription ending soon 🔔'),
+          body: _t(
+            'ينتهي اشتراك "${s.title}" ($cycleText) بعد $daysAr بمبلغ $amount.',
+            '"${s.title}" ($cycleText) ends in ${s.remindBeforeDays} day(s) ($amount).',
+          ),
+          at: before,
+          channel: NotificationChannel.commitments,
+          payload: payload,
+        );
+      }
+
+      await NotificationService.schedule(
+        id: _Ids.subscriptionBase + s.id! * 2 + 1,
+        title: _t(
+          s.autoRenew
+              ? 'اليوم تجديد اشتراكك 📅'
+              : 'اليوم ينتهي اشتراكك 📅',
+          s.autoRenew
+              ? 'Subscription renews today 📅'
+              : 'Subscription ends today 📅',
+        ),
+        body: s.autoRenew
+            ? _t(
+                'اليوم موعد تجديد اشتراك "${s.title}" ($cycleText) بمبلغ $amount.',
+                'Today "${s.title}" ($cycleText) renews for $amount.',
+              )
+            : _t(
+                'اليوم ينتهي اشتراك "${s.title}" ($cycleText).',
+                'Today "${s.title}" ($cycleText) expires.',
+              ),
+        at: DateTime(end.year, end.month, end.day, 9, 30),
         channel: NotificationChannel.commitments,
         payload: payload,
       );

@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
-import 'package:pockaw/core/router/routes.dart';
+import 'package:pockaw/features/main/presentation/components/quick_fab_menu_overlay.dart';
 import 'package:pockaw/features/main/presentation/riverpod/main_page_view_riverpod.dart';
 
 import 'package:pockaw/l10n/app_localizations.dart';
@@ -70,7 +69,7 @@ class DesktopSidebar extends ConsumerWidget {
             title: l10n.addTransaction,
             icon: HugeIcons.strokeRoundedAdd01,
             onTap: () {
-              context.push(Routes.transactionForm);
+              ref.read(quickFabMenuOpenProvider.notifier).toggle();
             },
           ),
         ],

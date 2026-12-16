@@ -5,6 +5,7 @@ import 'package:pockaw/core/router/routes.dart';
 import 'package:pockaw/features/budget/data/model/budget_model.dart';
 import 'package:pockaw/features/debt/data/model/debt_model.dart';
 import 'package:pockaw/features/notifications/data/model/notification_item.dart';
+import 'package:pockaw/features/subscriptions/data/model/subscription_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const String _kNotificationsHistoryKey = 'pockaw_notification_history_v1';
@@ -122,6 +123,12 @@ final _debtsStreamProvider = StreamProvider<List<DebtModel>>((ref) {
   return db.debtDao.watchAllDebts();
 });
 
+final _subscriptionsStreamProvider =
+    StreamProvider<List<SubscriptionModel>>((ref) {
+      final db = ref.watch(databaseProvider);
+      return db.subscriptionDao.watchAllSubscriptions();
+    });
+
 /// Combined notifications provider:
 /// Merges persisted notifications with dynamic live alerts from the database!
 final notificationsProvider = Provider<List<NotificationItem>>((ref) {
@@ -180,6 +187,44 @@ final notificationsProvider = Provider<List<NotificationItem>>((ref) {
               isRead: false,
               route: Routes.debtList,
               routeLabel: 'عرض الديون',
+            ),
+          );
+        }
+      }
+    }
+  });
+
+  // 3. Live Subscription Expiry Reminders
+  final subscriptionsAsync = ref.watch(_subscriptionsStreamProvider);
+  subscriptionsAsync.whenData((subs) {
+    for (final s in subs) {
+      if (!s.isActive || !s.reminderEnabled || s.id == null) continue;
+      final days = s.daysRemaining;
+      final threshold = s.remindBeforeDays > 0 ? s.remindBeforeDays : 0;
+      if (days <= threshold) {
+        final subAlertId =
+            'sub_live_${s.id}_${s.endDate.year}_${s.endDate.month}_${s.endDate.day}';
+        if (!persistedList.any((p) => p.id == subAlertId)) {
+          final isExpired = days < 0;
+          final cur = s.currency == 'IQD' ? 'د.ع' : s.currency;
+          dynamicAlerts.add(
+            NotificationItem(
+              id: subAlertId,
+              title: isExpired
+                  ? 'اشتراك منتهي: ${s.title}'
+                  : days == 0
+                      ? 'ينتهي اليوم: ${s.title}'
+                      : 'قرب انتهاء اشتراك: ${s.title}',
+              body: isExpired
+                  ? 'انتهى اشتراك "${s.title}" (${s.cycle.label(isArabic: true)}) منذ ${days.abs()} يوم بمبلغ ${s.amount.toStringAsFixed(0)} $cur.'
+                  : days == 0
+                      ? 'اليوم موعد انتهاء/تجديد اشتراك "${s.title}" (${s.cycle.label(isArabic: true)}) بمبلغ ${s.amount.toStringAsFixed(0)} $cur.'
+                      : 'باقي $days يوم على انتهاء اشتراك "${s.title}" (${s.cycle.label(isArabic: true)}) بمبلغ ${s.amount.toStringAsFixed(0)} $cur.',
+              type: NotificationType.subscription,
+              createdAt: now,
+              isRead: false,
+              route: '${Routes.subscriptionDetails}/${s.id}',
+              routeLabel: 'تفاصيل الاشتراك',
             ),
           );
         }

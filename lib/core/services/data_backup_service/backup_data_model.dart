@@ -14,6 +14,7 @@ class BackupData {
   final List<Map<String, dynamic>> khumsMoneySources;
   final List<Map<String, dynamic>> khumsInstallments;
   final List<Map<String, dynamic>> plannedPurchases;
+  final List<Map<String, dynamic>> subscriptions;
   final List<Map<String, dynamic>> userActivities;
 
   BackupData({
@@ -30,6 +31,7 @@ class BackupData {
     this.khumsMoneySources = const [],
     this.khumsInstallments = const [],
     this.plannedPurchases = const [],
+    this.subscriptions = const [],
     this.userActivities = const [],
   });
 
@@ -48,6 +50,7 @@ class BackupData {
     'khumsMoneySources': khumsMoneySources,
     'khumsInstallments': khumsInstallments,
     'plannedPurchases': plannedPurchases,
+    'subscriptions': subscriptions,
     'userActivities': userActivities,
   };
 
@@ -73,6 +76,8 @@ class BackupData {
         (json['khumsInstallments'] as List?)?.cast<Map<String, dynamic>>() ?? [],
     plannedPurchases:
         (json['plannedPurchases'] as List?)?.cast<Map<String, dynamic>>() ?? [],
+    subscriptions:
+        (json['subscriptions'] as List?)?.cast<Map<String, dynamic>>() ?? [],
     userActivities:
         (json['userActivities'] as List?)?.cast<Map<String, dynamic>>() ?? [],
   );

@@ -11,6 +11,7 @@ enum DashboardSection {
   spendingProgress,
   pinnedGoals,
   debts,
+  subscriptions,
   khums,
   plannedPurchases,
   recentTransactions,
@@ -28,6 +29,8 @@ enum DashboardSection {
         return isArabic ? 'الأهداف المثبتة' : 'Pinned Goals';
       case DashboardSection.debts:
         return isArabic ? 'الديون النشطة' : 'Active Debts';
+      case DashboardSection.subscriptions:
+        return isArabic ? 'الاشتراكات الدورية' : 'Recurring Subscriptions';
       case DashboardSection.khums:
         return isArabic ? 'الخمس والأقساط' : 'Khums & Installments';
       case DashboardSection.plannedPurchases:
@@ -61,6 +64,10 @@ enum DashboardSection {
         return isArabic
             ? 'متابعة الديون التي لك أو عليك غير المكتملة'
             : 'Track active debts you owe or are owed';
+      case DashboardSection.subscriptions:
+        return isArabic
+            ? 'متابعة اشتراكاتك الشهرية والسنوية ومواعيد تجديدها'
+            : 'Track active subscriptions and upcoming renewal dates';
       case DashboardSection.khums:
         return isArabic
             ? 'ملخص السنة الخمسية النشطة والقسط القادم'
@@ -92,6 +99,8 @@ enum DashboardSection {
         return HugeIcons.strokeRoundedTarget02;
       case DashboardSection.debts:
         return HugeIcons.strokeRoundedUserGroup;
+      case DashboardSection.subscriptions:
+        return HugeIcons.strokeRoundedRepeat;
       case DashboardSection.khums:
         return HugeIcons.strokeRoundedMosque01;
       case DashboardSection.plannedPurchases:

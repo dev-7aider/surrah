@@ -2,13 +2,12 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/circle_button.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
-import 'package:pockaw/core/router/routes.dart';
+import 'package:pockaw/features/main/presentation/components/quick_fab_menu_overlay.dart';
 import 'package:pockaw/features/main/presentation/riverpod/main_page_view_riverpod.dart';
 
 class MobileBottomAppBar extends ConsumerWidget {
@@ -17,6 +16,7 @@ class MobileBottomAppBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isFabOpen = ref.watch(quickFabMenuOpenProvider);
     final Color backgroundColor = !context.isDarkMode
         ? AppColors.light.withAlpha(80)
         : AppColors.darkGrey.withAlpha(80);
@@ -57,6 +57,7 @@ class MobileBottomAppBar extends ConsumerWidget {
                     .read(pageControllerProvider.notifier)
                     .getIconColor(context, 0),
                 onTap: () {
+                  ref.read(quickFabMenuOpenProvider.notifier).close();
                   pageController.jumpToPage(0);
                 },
               ),
@@ -68,17 +69,41 @@ class MobileBottomAppBar extends ConsumerWidget {
                     .read(pageControllerProvider.notifier)
                     .getIconColor(context, 1),
                 onTap: () {
+                  ref.read(quickFabMenuOpenProvider.notifier).close();
                   pageController.jumpToPage(1);
                 },
               ),
-              CircleIconButton(
-                radius: 25,
-                icon: HugeIcons.strokeRoundedPlusSign,
-                backgroundColor: AppColors.primary,
-                foregroundColor: AppColors.light,
-                onTap: () {
-                  context.push(Routes.transactionForm);
-                },
+              AnimatedRotation(
+                turns: isFabOpen ? 0.125 : 0.0,
+                duration: const Duration(milliseconds: 250),
+                curve: isFabOpen ? Curves.easeOutBack : Curves.easeInOutCubic,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeInOut,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: isFabOpen
+                        ? [
+                            BoxShadow(
+                              color: AppColors.red.withValues(alpha: 0.38),
+                              blurRadius: 12,
+                              offset: const Offset(0, 3),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: CircleIconButton(
+                    radius: 25,
+                    icon: HugeIcons.strokeRoundedPlusSign,
+                    backgroundColor: isFabOpen
+                        ? AppColors.red
+                        : AppColors.primary,
+                    foregroundColor: AppColors.light,
+                    onTap: () {
+                      ref.read(quickFabMenuOpenProvider.notifier).toggle();
+                    },
+                  ),
+                ),
               ),
               CircleIconButton(
                 radius: 25,
@@ -88,6 +113,7 @@ class MobileBottomAppBar extends ConsumerWidget {
                     .read(pageControllerProvider.notifier)
                     .getIconColor(context, 2),
                 onTap: () {
+                  ref.read(quickFabMenuOpenProvider.notifier).close();
                   pageController.jumpToPage(2);
                 },
               ),
@@ -99,6 +125,7 @@ class MobileBottomAppBar extends ConsumerWidget {
                     .read(pageControllerProvider.notifier)
                     .getIconColor(context, 3),
                 onTap: () {
+                  ref.read(quickFabMenuOpenProvider.notifier).close();
                   pageController.jumpToPage(3);
                 },
               ),

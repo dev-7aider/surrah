@@ -343,6 +343,9 @@ class DataBackupService {
     final plannedPurchases = (await _db.select(_db.plannedPurchases).get())
         .map((e) => e.toMap())
         .toList();
+    final subscriptions = (await _db.select(_db.subscriptions).get())
+        .map((e) => e.toMap())
+        .toList();
     final userActivities = (await _db.userActivityDao.getAllActivities())
         .map((e) => e.toMap())
         .toList();
@@ -361,6 +364,7 @@ class DataBackupService {
       khumsMoneySources: khumsMoneySources,
       khumsInstallments: khumsInstallments,
       plannedPurchases: plannedPurchases,
+      subscriptions: subscriptions,
       userActivities: userActivities,
     );
   }
@@ -381,6 +385,7 @@ class DataBackupService {
       khumsMoneySourcesData: data.khumsMoneySources,
       khumsInstallmentsData: data.khumsInstallments,
       plannedPurchasesData: data.plannedPurchases,
+      subscriptionsData: data.subscriptions,
       userActivitiesData: data.userActivities,
     );
   }

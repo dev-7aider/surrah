@@ -18,7 +18,7 @@ import 'package:pockaw/features/notifications/presentation/riverpod/notification
 import 'package:pockaw/l10n/app_localizations.dart';
 import 'package:toastification/toastification.dart';
 
-enum _NotificationFilter { all, unread, budget, debt, reminder }
+enum _NotificationFilter { all, unread, budget, debt, subscription, reminder }
 
 class NotificationsScreen extends ConsumerStatefulWidget {
   const NotificationsScreen({super.key});
@@ -98,6 +98,8 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           return item.type == NotificationType.budget;
         case _NotificationFilter.debt:
           return item.type == NotificationType.debt;
+        case _NotificationFilter.subscription:
+          return item.type == NotificationType.subscription;
         case _NotificationFilter.reminder:
           return item.type == NotificationType.reminder ||
               item.type == NotificationType.system;
@@ -173,6 +175,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   _filterChip(
                     label: 'الديون',
                     filter: _NotificationFilter.debt,
+                  ),
+                  const Gap(AppSpacing.spacing8),
+                  _filterChip(
+                    label: 'الاشتراكات',
+                    filter: _NotificationFilter.subscription,
                   ),
                   const Gap(AppSpacing.spacing8),
                   _filterChip(

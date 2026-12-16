@@ -160,6 +160,18 @@ class _NotificationSettingsScreenState
               ),
               tile(
                 enabled: on,
+                icon: HugeIcons.strokeRoundedRepeat,
+                title: t('تنبيهات الاشتراكات', 'Subscription reminders'),
+                subtitle: t(
+                  'قبل انتهاء أو تجديد الاشتراك ويوم الاستحقاق',
+                  'Before subscription expiry/renewal and on due day',
+                ),
+                value: p.subscriptionReminders,
+                onChanged: (v) =>
+                    notifier.update((s) => s.copyWith(subscriptionReminders: v)),
+              ),
+              tile(
+                enabled: on,
                 icon: HugeIcons.strokeRoundedMosque01,
                 title: t('رأس السنة الخمسية والأقساط', 'Khums date & installments'),
                 value: p.khumsReminders,

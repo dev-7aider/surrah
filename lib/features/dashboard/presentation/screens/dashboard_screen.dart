@@ -25,15 +25,19 @@ import 'package:pockaw/features/authentication/presentation/riverpod/auth_provid
 import 'package:pockaw/features/category/data/model/category_model.dart';
 import 'package:pockaw/features/currency_picker/data/sources/currency_local_source.dart';
 import 'package:pockaw/features/currency_picker/presentation/riverpod/currency_picker_provider.dart';
+import 'package:pockaw/features/dashboard/presentation/components/dashboard_empty_state.dart';
+import 'package:pockaw/features/dashboard/presentation/riverpod/dashboard_data_visibility_provider.dart';
 import 'package:pockaw/features/dashboard/presentation/riverpod/dashboard_preferences_provider.dart';
 import 'package:pockaw/features/debt/presentation/components/debt_dashboard_holder.dart';
 import 'package:pockaw/features/khums/presentation/components/khums_dashboard_holder.dart';
 import 'package:pockaw/features/notifications/presentation/riverpod/notifications_provider.dart';
 import 'package:pockaw/features/planned_purchases/presentation/components/planned_purchases_dashboard_holder.dart';
+import 'package:pockaw/features/subscriptions/presentation/components/subscriptions_dashboard_holder.dart';
 import 'package:pockaw/features/reports/presentation/components/money_insider_chart.dart';
 import 'package:pockaw/features/reports/presentation/components/six_months_income_vs_expense_chart.dart';
 import 'package:pockaw/features/goal/presentation/components/goal_pinned_holder.dart';
 import 'package:pockaw/features/main/presentation/components/profile_picture.dart';
+import 'package:pockaw/features/main/presentation/components/quick_fab_menu_overlay.dart';
 import 'package:pockaw/features/theme_switcher/presentation/components/theme_mode_switcher.dart';
 import 'package:pockaw/features/transaction/data/model/transaction_model.dart';
 import 'package:pockaw/features/transaction/presentation/components/transaction_tile.dart';
@@ -79,6 +83,8 @@ class DashboardScreen extends ConsumerWidget {
         return const GoalPinnedHolder();
       case DashboardSection.debts:
         return const DebtDashboardHolder();
+      case DashboardSection.subscriptions:
+        return const SubscriptionsDashboardHolder();
       case DashboardSection.khums:
         return const KhumsDashboardHolder();
       case DashboardSection.plannedPurchases:
@@ -92,9 +98,8 @@ class DashboardScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final visibleSections = ref.watch(
-      dashboardPreferencesProvider.select((p) => p.visibleSections),
-    );
+    final displayState = ref.watch(dashboardDisplayStateProvider);
+    final visibleSections = displayState.sectionsToShow;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return SafeArea(
@@ -105,105 +110,119 @@ class DashboardScreen extends ConsumerWidget {
           preferredSize: Size.fromHeight(85),
           child: Header(),
         ),
-        body: visibleSections.isEmpty
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.spacing32,
-                    AppSpacing.spacing16,
-                    AppSpacing.spacing32,
-                    100,
+        body: displayState.isLoading
+            ? const Center(child: CircularProgressIndicator.adaptive())
+            : visibleSections.isEmpty
+                ? (displayState.hasAnyPopulatedSection &&
+                          displayState.allHiddenByPreferences
+                      ? Center(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppSpacing.spacing32,
+                              AppSpacing.spacing16,
+                              AppSpacing.spacing32,
+                              100,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Container(
+                                  width: 76,
+                                  height: 76,
+                                  decoration: BoxDecoration(
+                                    color: context.purpleBackground,
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                      color: context.purpleBorderLighter,
+                                    ),
+                                  ),
+                                  child: Center(
+                                    child: HugeIcon(
+                                      icon: HugeIcons.strokeRoundedHome01,
+                                      color: context.purpleIcon,
+                                      size: 34,
+                                    ),
+                                  ),
+                                ),
+                                const Gap(AppSpacing.spacing16),
+                                Text(
+                                  isArabic
+                                      ? 'تم إخفاء جميع أقسام الرئيسية'
+                                      : 'All home sections are hidden',
+                                  style: AppTextStyles.heading6,
+                                  textAlign: TextAlign.center,
+                                ),
+                                const Gap(AppSpacing.spacing8),
+                                Text(
+                                  isArabic
+                                      ? 'يمكنك اختيار المحتوى الذي ترغب بإظهاره في الشاشة الرئيسية من إعدادات التخصيص.'
+                                      : 'Choose which sections you want to display on your Home Screen from customization settings.',
+                                  style: AppTextStyles.body4.copyWith(
+                                    color: context.secondaryText,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                                const Gap(AppSpacing.spacing20),
+                                OutlinedButton.icon(
+                                  onPressed: () => context.push(
+                                    Routes.dashboardCustomization,
+                                  ),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                    side: BorderSide(
+                                      color: Theme.of(context)
+                                          .colorScheme
+                                          .primary
+                                          .withValues(alpha: 0.45),
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppRadius.radius12,
+                                      ),
+                                    ),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: AppSpacing.spacing20,
+                                      vertical: AppSpacing.spacing12,
+                                    ),
+                                  ),
+                                  icon: HugeIcon(
+                                    icon: HugeIcons.strokeRoundedSettings01,
+                                    size: 18,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.primary,
+                                  ),
+                                  label: Text(
+                                    isArabic
+                                        ? 'تخصيص الشاشة الرئيسية'
+                                        : 'Customize Home Screen',
+                                    style: AppTextStyles.body3.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        )
+                      : DashboardEmptyState(
+                          onTapAdd: () => ref
+                              .read(quickFabMenuOpenProvider.notifier)
+                              .open(),
+                        ))
+                : ListView.separated(
+                    padding: const EdgeInsets.only(bottom: 100),
+                    itemCount: visibleSections.length,
+                    itemBuilder: (context, index) {
+                      final section = visibleSections[index];
+                      return KeyedSubtree(
+                        key: ValueKey(section.name),
+                        child: _buildSection(section),
+                      );
+                    },
+                    separatorBuilder: (context, index) =>
+                        const Gap(AppSpacing.spacing12),
                   ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 76,
-                        height: 76,
-                        decoration: BoxDecoration(
-                          color: context.purpleBackground,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: context.purpleBorderLighter,
-                          ),
-                        ),
-                        child: Center(
-                          child: HugeIcon(
-                            icon: HugeIcons.strokeRoundedHome01,
-                            color: context.purpleIcon,
-                            size: 34,
-                          ),
-                        ),
-                      ),
-                      const Gap(AppSpacing.spacing16),
-                      Text(
-                        isArabic
-                            ? 'تم إخفاء جميع أقسام الرئيسية'
-                            : 'All home sections are hidden',
-                        style: AppTextStyles.heading6,
-                        textAlign: TextAlign.center,
-                      ),
-                      const Gap(AppSpacing.spacing8),
-                      Text(
-                        isArabic
-                            ? 'يمكنك اختيار المحتوى الذي ترغب بإظهاره في الشاشة الرئيسية من إعدادات التخصيص.'
-                            : 'Choose which sections you want to display on your Home Screen from customization settings.',
-                        style: AppTextStyles.body4.copyWith(
-                          color: context.secondaryText,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                      const Gap(AppSpacing.spacing20),
-                      OutlinedButton.icon(
-                        onPressed: () =>
-                            context.push(Routes.dashboardCustomization),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor:
-                              Theme.of(context).colorScheme.primary,
-                          side: BorderSide(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: 0.45),
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius:
-                                BorderRadius.circular(AppRadius.radius12),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: AppSpacing.spacing20,
-                            vertical: AppSpacing.spacing12,
-                          ),
-                        ),
-                        icon: HugeIcon(
-                          icon: HugeIcons.strokeRoundedSettings01,
-                          size: 18,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        label: Text(
-                          isArabic
-                              ? 'تخصيص الشاشة الرئيسية'
-                              : 'Customize Home Screen',
-                          style: AppTextStyles.body3.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            : ListView.separated(
-                padding: const EdgeInsets.only(bottom: 100),
-                itemCount: visibleSections.length,
-                itemBuilder: (context, index) {
-                  final section = visibleSections[index];
-                  return KeyedSubtree(
-                    key: ValueKey(section.name),
-                    child: _buildSection(section),
-                  );
-                },
-                separatorBuilder: (context, index) =>
-                    const Gap(AppSpacing.spacing12),
-              ),
       ),
     );
   }

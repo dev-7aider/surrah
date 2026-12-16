@@ -11,6 +11,7 @@ class NotificationPreferences {
   final int dailyMinute;
   final bool budgetAlerts;
   final bool debtReminders;
+  final bool subscriptionReminders;
   final bool khumsReminders;
   final bool goalsAndPurchases;
   final bool monthlyReport;
@@ -23,6 +24,7 @@ class NotificationPreferences {
     this.dailyMinute = 0,
     this.budgetAlerts = true,
     this.debtReminders = true,
+    this.subscriptionReminders = true,
     this.khumsReminders = true,
     this.goalsAndPurchases = true,
     this.monthlyReport = true,
@@ -38,6 +40,7 @@ class NotificationPreferences {
     int? dailyMinute,
     bool? budgetAlerts,
     bool? debtReminders,
+    bool? subscriptionReminders,
     bool? khumsReminders,
     bool? goalsAndPurchases,
     bool? monthlyReport,
@@ -50,6 +53,8 @@ class NotificationPreferences {
       dailyMinute: dailyMinute ?? this.dailyMinute,
       budgetAlerts: budgetAlerts ?? this.budgetAlerts,
       debtReminders: debtReminders ?? this.debtReminders,
+      subscriptionReminders:
+          subscriptionReminders ?? this.subscriptionReminders,
       khumsReminders: khumsReminders ?? this.khumsReminders,
       goalsAndPurchases: goalsAndPurchases ?? this.goalsAndPurchases,
       monthlyReport: monthlyReport ?? this.monthlyReport,
@@ -68,6 +73,8 @@ class NotificationPreferences {
       dailyMinute: prefs.getInt('${_p}daily_minute') ?? d.dailyMinute,
       budgetAlerts: prefs.getBool('${_p}budget') ?? d.budgetAlerts,
       debtReminders: prefs.getBool('${_p}debt') ?? d.debtReminders,
+      subscriptionReminders:
+          prefs.getBool('${_p}subscription') ?? d.subscriptionReminders,
       khumsReminders: prefs.getBool('${_p}khums') ?? d.khumsReminders,
       goalsAndPurchases: prefs.getBool('${_p}goals') ?? d.goalsAndPurchases,
       monthlyReport: prefs.getBool('${_p}monthly') ?? d.monthlyReport,
@@ -82,6 +89,7 @@ class NotificationPreferences {
     await prefs.setInt('${_p}daily_minute', dailyMinute);
     await prefs.setBool('${_p}budget', budgetAlerts);
     await prefs.setBool('${_p}debt', debtReminders);
+    await prefs.setBool('${_p}subscription', subscriptionReminders);
     await prefs.setBool('${_p}khums', khumsReminders);
     await prefs.setBool('${_p}goals', goalsAndPurchases);
     await prefs.setBool('${_p}monthly', monthlyReport);

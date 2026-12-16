@@ -6,7 +6,9 @@ import 'package:pockaw/features/budget/presentation/screens/budget_screen.dart';
 import 'package:pockaw/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:pockaw/features/goal/presentation/screens/goal_screen.dart';
 import 'package:pockaw/features/main/presentation/components/custom_bottom_app_bar.dart';
+import 'package:pockaw/features/main/presentation/components/quick_fab_menu_overlay.dart';
 import 'package:pockaw/features/main/presentation/riverpod/main_page_view_riverpod.dart';
+import 'package:pockaw/core/services/notification_service/notification_service.dart';
 import 'package:pockaw/core/services/widget_service/widget_service.dart';
 import 'package:pockaw/features/transaction/presentation/screens/transaction_screen.dart';
 
@@ -29,6 +31,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       if (pendingUri != null && mounted) {
         handleWidgetUri(pendingUri);
       }
+      NotificationService.consumeLaunchPayload();
     });
   }
 
@@ -49,6 +52,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       controller: _pageController,
       itemCount: 4,
       onPageChanged: (value) {
+        ref.read(quickFabMenuOpenProvider.notifier).close();
         ref.read(pageControllerProvider.notifier).setPage(value);
       },
       itemBuilder: (context, index) {
@@ -73,13 +77,24 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
     return PopScope(
       canPop: false,
-      onPopInvokedWithResult: (didPop, result) {},
+      onPopInvokedWithResult: (didPop, result) {
+        if (ref.read(quickFabMenuOpenProvider)) {
+          ref.read(quickFabMenuOpenProvider.notifier).close();
+        }
+      },
       child: Material(
         child: context.isDesktopLayout
             ? Row(
                 children: [
                   navigationControls, // This will render as a sidebar
-                  Expanded(child: pageViewWidget),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        pageViewWidget,
+                        const QuickFabMenuOverlay(isDesktop: true),
+                      ],
+                    ),
+                  ),
                 ],
               )
             : SafeArea(
@@ -87,6 +102,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                 child: Stack(
                   children: [
                     pageViewWidget,
+                    const QuickFabMenuOverlay(),
                     Positioned(
                       bottom: AppSpacing.spacing8,
                       left: AppSpacing.spacing16,
