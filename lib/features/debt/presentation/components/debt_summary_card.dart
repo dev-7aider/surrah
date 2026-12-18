@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -16,6 +17,10 @@ class DebtSummaryCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final debtsAsync = ref.watch(debtListProvider);
+    if (debtsAsync.isLoading && !debtsAsync.hasValue) {
+      return const AppShimmerBalanceCard();
+    }
     final l10n = AppLocalizations.of(context);
     final summary = ref.watch(debtSummaryProvider);
     final wallet = ref.watch(activeWalletProvider).asData?.value;

@@ -2,10 +2,11 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pockaw/core/components/charts/chart_container.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
-import 'package:pockaw/core/components/loading_indicators/loading_indicator.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/extensions/date_time_extension.dart';
 import 'package:pockaw/core/extensions/double_extension.dart';
 import 'package:pockaw/core/extensions/text_style_extensions.dart';
@@ -32,7 +33,23 @@ class MoneyInsiderChart extends ConsumerWidget {
       height: 350, // Taller chart for better visualization
       chart: netFlowAsync.when(
         data: (data) => _buildChart(context, data, l10n),
-        loading: () => const Center(child: LoadingIndicator()),
+        loading: () => const AppShimmer(
+          child: Padding(
+            padding: EdgeInsets.only(top: 16, bottom: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                ShimmerBone(width: 22, height: 84, radius: AppRadius.radius8),
+                ShimmerBone(width: 22, height: 145, radius: AppRadius.radius8),
+                ShimmerBone(width: 22, height: 108, radius: AppRadius.radius8),
+                ShimmerBone(width: 22, height: 175, radius: AppRadius.radius8),
+                ShimmerBone(width: 22, height: 122, radius: AppRadius.radius8),
+                ShimmerBone(width: 22, height: 156, radius: AppRadius.radius8),
+              ],
+            ),
+          ),
+        ),
         error: (err, stack) => Center(child: Text('Error: $err')),
       ),
     );
@@ -40,7 +57,12 @@ class MoneyInsiderChart extends ConsumerWidget {
 
   Widget _buildChart(BuildContext context, List<DailyNetFlowSummary> data, AppLocalizations l10n) {
     if (data.isEmpty) {
-      return Center(child: Text(l10n.noTransactionsYet));
+      return AppEmptyState(
+        scene: EmptyVectorScene.reports,
+        compact: true,
+        padding: EdgeInsets.zero,
+        title: l10n.noTransactionsYet,
+      );
     }
 
     // 1. Calculate Min/Max Y values across all data points

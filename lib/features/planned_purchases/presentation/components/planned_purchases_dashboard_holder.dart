@@ -3,19 +3,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
+import 'package:pockaw/core/components/progress_indicators/progress_bar.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
 import 'package:pockaw/core/extensions/double_extension.dart';
 import 'package:pockaw/core/extensions/popup_extension.dart';
+import 'package:pockaw/core/extensions/text_style_extensions.dart';
 import 'package:pockaw/core/router/routes.dart';
-import 'package:pockaw/features/khums/presentation/components/khums_segmented_progress_chart.dart';
+import 'package:pockaw/features/category/data/model/category_model.dart';
+import 'package:pockaw/features/category_picker/presentation/components/category_icon.dart';
+import 'package:pockaw/features/planned_purchases/data/enum/purchase_priority.dart';
 import 'package:pockaw/features/planned_purchases/data/model/planned_purchase_model.dart';
 import 'package:pockaw/features/planned_purchases/presentation/components/add_planned_item_bottom_sheet.dart';
 import 'package:pockaw/features/planned_purchases/presentation/components/confirm_purchase_bottom_sheet.dart';
-import 'package:pockaw/features/planned_purchases/presentation/components/planned_purchase_item_tile.dart';
 import 'package:pockaw/features/planned_purchases/presentation/riverpod/planned_purchases_providers.dart';
+import 'package:pockaw/features/wallet/data/model/wallet_model.dart';
+import 'package:pockaw/features/wallet/riverpod/wallet_providers.dart';
 import 'package:pockaw/l10n/app_localizations.dart';
 
 class PlannedPurchasesDashboardHolder extends ConsumerWidget {
@@ -24,15 +30,25 @@ class PlannedPurchasesDashboardHolder extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final summary = ref.watch(plannedPurchasesBudgetSummaryProvider);
     final activeItemsAsync = ref.watch(activePlannedPurchasesProvider);
+    final activeWallet = ref.watch(activeWalletProvider).asData?.value;
+    final rawCurrency = activeWallet?.currencyByIsoCode(ref).symbol ?? 'IQD';
+    final currencySymbol = (rawCurrency == 'IQD' && isArabic)
+        ? 'د.ع'
+        : rawCurrency;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.spacing8),
+    final double progress = summary.totalCount > 0
+        ? (summary.completedCount / summary.totalCount).clamp(0.0, 1.0)
+        : 0.0;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.spacing4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. Section Header: Title & "See All"
+          // 1. Calm Section Header matching Pinned Goals / Debts / Recent Transactions
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.spacing16,
@@ -41,41 +57,79 @@ class PlannedPurchasesDashboardHolder extends ConsumerWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(l10n.plannedPurchases, style: AppTextStyles.heading6),
-                InkWell(
-                  onTap: () => context.push(Routes.plannedPurchases),
-                  borderRadius: BorderRadius.circular(AppRadius.radius4),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.spacing4,
-                      vertical: AppSpacing.spacing4,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          l10n.seeAll,
-                          style: AppTextStyles.body4.copyWith(
-                            color: AppColors.primary,
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // Subtle quiet '+' icon chip instead of a loud bottom bar
+                    InkWell(
+                      onTap: () {
+                        context.openBottomSheet(
+                          child: const AddPlannedItemBottomSheet(),
+                        );
+                      },
+                      borderRadius: BorderRadius.circular(AppRadius.radius8),
+                      child: Container(
+                        width: 28,
+                        height: 28,
+                        decoration: BoxDecoration(
+                          color: context.purpleBackground,
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.radius8,
+                          ),
+                          border: Border.all(
+                            color: context.purpleBorderLighter,
                           ),
                         ),
-                        const Gap(AppSpacing.spacing4),
-                        HugeIcon(
-                          icon: Directionality.of(context) == TextDirection.rtl
-                              ? HugeIcons.strokeRoundedArrowLeft01
-                              : HugeIcons.strokeRoundedArrowRight01,
-                          color: AppColors.primary,
-                          size: 16,
+                        child: Center(
+                          child: HugeIcon(
+                            icon: HugeIcons.strokeRoundedPlusSign,
+                            size: 15,
+                            color: context.purpleIcon,
+                          ),
                         ),
-                      ],
+                      ),
                     ),
-                  ),
+                    const Gap(AppSpacing.spacing8),
+                    InkWell(
+                      onTap: () => context.push(Routes.plannedPurchases),
+                      borderRadius: BorderRadius.circular(AppRadius.radius8),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.spacing4,
+                          vertical: AppSpacing.spacing4,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              l10n.seeAll,
+                              style: AppTextStyles.body4.copyWith(
+                                color: context.secondaryText,
+                              ),
+                            ),
+                            const Gap(AppSpacing.spacing4),
+                            HugeIcon(
+                              icon:
+                                  Directionality.of(context) ==
+                                      TextDirection.rtl
+                                  ? HugeIcons.strokeRoundedArrowLeft01
+                                  : HugeIcons.strokeRoundedArrowRight01,
+                              color: context.secondaryText,
+                              size: 15,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
           ),
+
           const Gap(AppSpacing.spacing12),
 
-          // 2. Beautiful Statistics & Chart Card (Top Card)
+          // 2. Unified Serene Card (Summary + Progress + Clean Checklist Items)
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.spacing16,
@@ -85,245 +139,374 @@ class PlannedPurchasesDashboardHolder extends ConsumerWidget {
               padding: const EdgeInsets.all(AppSpacing.spacing16),
               decoration: BoxDecoration(
                 color: context.secondaryBackground,
-                borderRadius: BorderRadius.circular(AppRadius.radius16),
+                borderRadius: BorderRadius.circular(AppRadius.radius12),
                 border: Border.all(color: context.secondaryBorderLighter),
               ),
-              child: Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Circular Segmented Progress Chart
-                  KhumsSegmentedProgressChart(
-                    totalSegments:
-                        summary.totalCount > 0 ? summary.totalCount : 1,
-                    completedSegments: summary.completedCount,
-                    size: 64,
-                    strokeWidth: 6.0,
-                    activeColor: AppColors.primary,
-                    inactiveColor: context.secondaryBorderLighter,
-                    showPercentage: true,
-                  ),
-                  const Gap(AppSpacing.spacing16),
-
-                  // Stats Details
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  // Top Quiet Summary Row
+                  InkWell(
+                    onTap: () => context.push(Routes.plannedPurchases),
+                    borderRadius: BorderRadius.circular(AppRadius.radius8),
+                    child: Row(
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              l10n.totalPlannedBudget,
-                              style: AppTextStyles.body4.copyWith(
-                                color: context.secondaryText,
-                                fontSize: 12,
-                              ),
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: context.purpleBackground,
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.radius12,
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.spacing8,
-                                vertical: AppSpacing.spacing2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.primary50.withAlpha(50),
-                                borderRadius:
-                                    BorderRadius.circular(AppRadius.radius8),
-                              ),
-                              child: Text(
-                                '${summary.completedCount}/${summary.totalCount}',
-                                style: AppTextStyles.body4.copyWith(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 11,
-                                ),
-                              ),
+                            border: Border.all(
+                              color: context.purpleBorderLighter,
                             ),
-                          ],
-                        ),
-                        const Gap(AppSpacing.spacing4),
-                        Text(
-                          summary.remainingPlannedBudget > 0
-                              ? '${summary.remainingPlannedBudget.toPriceFormat()} IQD'
-                              : '0 IQD',
-                          style: AppTextStyles.heading5.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primary,
+                          ),
+                          child: Center(
+                            child: HugeIcon(
+                              icon: HugeIcons.strokeRoundedShoppingBag01,
+                              color: context.purpleIcon,
+                              size: 19,
+                            ),
                           ),
                         ),
-                        const Gap(AppSpacing.spacing4),
-                        Row(
-                          children: [
-                            Container(
-                              width: 6,
-                              height: 6,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primary,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            const Gap(AppSpacing.spacing4),
-                            Text(
-                              summary.remainingCount > 0
-                                  ? l10n.pendingItemsCount(
-                                      summary.remainingCount,
-                                    )
-                                  : l10n.planYourPurchases,
-                              style: AppTextStyles.body4.copyWith(
-                                color: context.secondaryText,
-                                fontSize: 11,
-                              ),
-                            ),
-                            if (summary.completedCount > 0) ...[
-                              const Gap(AppSpacing.spacing8),
+                        const Gap(AppSpacing.spacing12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
                               Text(
-                                '•',
-                                style: TextStyle(
+                                l10n.totalPlannedBudget,
+                                style: AppTextStyles.body5.copyWith(
                                   color: context.secondaryText,
-                                  fontSize: 11,
                                 ),
                               ),
-                              const Gap(AppSpacing.spacing8),
+                              const Gap(AppSpacing.spacing2),
                               Text(
-                                l10n.completedCountLabel(
-                                  summary.completedCount,
-                                ),
-                                style: AppTextStyles.body4.copyWith(
-                                  color: context.secondaryText,
-                                  fontSize: 11,
+                                '${summary.remainingPlannedBudget.toPriceFormat()} $currencySymbol',
+                                style: AppTextStyles.numericMedium.copyWith(
+                                  height: 1.15,
+                                  color: context.colors.onSurface,
                                 ),
                               ),
                             ],
-                          ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: AppSpacing.spacing12,
+                            vertical: AppSpacing.spacing4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: context.purpleBackground,
+                            borderRadius: BorderRadius.circular(
+                              AppRadius.radiusFull,
+                            ),
+                            border: Border.all(
+                              color: context.purpleBorderLighter,
+                            ),
+                          ),
+                          child: Text(
+                            '${summary.completedCount}/${summary.totalCount}',
+                            style: AppTextStyles.body5.bold.copyWith(
+                              color: context.purpleIcon,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-          const Gap(AppSpacing.spacing12),
 
-          // 3. Top Planned Items List & Bottom Add Button
-          Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppSpacing.spacing16,
-            ),
-            child: activeItemsAsync.when(
-              data: (items) {
-                // Sort items by priority: urgentNeed first, then nonUrgent, then desire
-                final sortedItems = List<PlannedPurchaseModel>.from(items)
-                  ..sort((a, b) =>
-                      a.priority.index.compareTo(b.priority.index));
+                  const Gap(AppSpacing.spacing12),
 
-                // Take top 3 important/urgent needs
-                final topItems = sortedItems.take(3).toList();
+                  // Native Pockaw ProgressBar (harmonious with Goals & Debts)
+                  ProgressBar(
+                    value: progress,
+                    height: 6,
+                  ),
 
-                return Column(
-                  children: [
-                    if (topItems.isEmpty)
-                      Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(AppSpacing.spacing16),
-                        margin:
-                            const EdgeInsets.only(bottom: AppSpacing.spacing8),
-                        decoration: BoxDecoration(
-                          color: context.secondaryBackground,
-                          borderRadius:
-                              BorderRadius.circular(AppRadius.radius12),
-                          border: Border.all(
-                            color: context.secondaryBorderLighter,
+                  // Clean integrated items list
+                  activeItemsAsync.when(
+                    data: (items) {
+                      if (items.isEmpty) {
+                        return Padding(
+                          padding: const EdgeInsets.only(
+                            top: AppSpacing.spacing12,
                           ),
-                        ),
-                        child: Center(
                           child: Text(
                             l10n.noActivePurchases,
                             style: AppTextStyles.body4.copyWith(
                               color: context.secondaryText,
                             ),
-                            textAlign: TextAlign.center,
                           ),
-                        ),
-                      )
-                    else
-                      ...topItems.map((item) {
-                        return PlannedPurchaseItemTile(
-                          item: item,
-                          onTogglePurchased: () {
-                            context.openBottomSheet(
-                              child: ConfirmPurchaseBottomSheet(item: item),
-                            );
-                          },
-                          onEdit: () {
-                            context.openBottomSheet(
-                              child: AddPlannedItemBottomSheet(
-                                existingItem: item,
-                              ),
-                            );
-                          },
-                          onDelete: () {
-                            ref
-                                .read(plannedPurchaseDaoProvider)
-                                .deletePlannedPurchase(item.id);
-                          },
                         );
-                      }),
+                      }
 
-                    // Bottom Add New Planned Item Button
-                    InkWell(
-                      onTap: () {
-                        context.openBottomSheet(
-                          child: const AddPlannedItemBottomSheet(),
+                      final sortedItems = List<PlannedPurchaseModel>.from(items)
+                        ..sort(
+                          (a, b) =>
+                              a.priority.index.compareTo(b.priority.index),
                         );
-                      },
-                      borderRadius: BorderRadius.circular(AppRadius.radius12),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(
-                          vertical: AppSpacing.spacing12,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius:
-                              BorderRadius.circular(AppRadius.radius12),
-                          border: Border.all(
-                            color: context.secondaryBorderLighter,
-                            style: BorderStyle.solid,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const HugeIcon(
-                              icon: HugeIcons.strokeRoundedPlusSign,
-                              color: AppColors.primary50,
-                              size: 16,
+                      final topItems = sortedItems.take(3).toList();
+                      final extraCount = sortedItems.length - topItems.length;
+
+                      return Column(
+                        children: [
+                          const Gap(AppSpacing.spacing12),
+                          Divider(
+                            height: 1,
+                            color: context.secondaryBorderLighter.withValues(
+                              alpha: 0.75,
                             ),
-                            const Gap(AppSpacing.spacing8),
-                            Text(
-                              l10n.quickAddNewPlannedItem,
-                              style: AppTextStyles.body3.copyWith(
-                                color: AppColors.primary50,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 13,
+                          ),
+                          for (int i = 0; i < topItems.length; i++) ...[
+                            _CalmPlannedItemRow(
+                              item: topItems[i],
+                              isArabic: isArabic,
+                              onTogglePurchased: () {
+                                context.openBottomSheet(
+                                  child: ConfirmPurchaseBottomSheet(
+                                    item: topItems[i],
+                                  ),
+                                );
+                              },
+                              onTapRow: () {
+                                context.openBottomSheet(
+                                  child: AddPlannedItemBottomSheet(
+                                    existingItem: topItems[i],
+                                  ),
+                                );
+                              },
+                            ),
+                            if (i < topItems.length - 1)
+                              Divider(
+                                height: 1,
+                                color: context.secondaryBorderLighter
+                                    .withValues(alpha: 0.55),
                               ),
+                          ],
+                          if (extraCount > 0) ...[
+                            const Gap(AppSpacing.spacing8),
+                            InkWell(
+                              onTap: () =>
+                                  context.push(Routes.plannedPurchases),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.radius8,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: AppSpacing.spacing4,
+                                  horizontal: AppSpacing.spacing8,
+                                ),
+                                child: Text(
+                                  isArabic
+                                      ? '+ $extraCount عناصر أخرى في القائمة'
+                                      : '+ $extraCount more planned items',
+                                  style: AppTextStyles.body5.bold.copyWith(
+                                    color: context.purpleIcon,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      );
+                    },
+                    loading: () => const Padding(
+                      padding: EdgeInsets.only(top: AppSpacing.spacing16),
+                      child: AppShimmer(
+                        child: Column(
+                          children: [
+                            Row(
+                              children: [
+                                ShimmerBone.circle(size: 22),
+                                Gap(AppSpacing.spacing12),
+                                Expanded(
+                                  child: ShimmerBone(
+                                    height: 13,
+                                    radius: AppRadius.radius4,
+                                  ),
+                                ),
+                                Gap(AppSpacing.spacing12),
+                                ShimmerBone(
+                                  width: 64,
+                                  height: 13,
+                                  radius: AppRadius.radius4,
+                                ),
+                              ],
+                            ),
+                            Gap(AppSpacing.spacing12),
+                            Row(
+                              children: [
+                                ShimmerBone.circle(size: 22),
+                                Gap(AppSpacing.spacing12),
+                                Expanded(
+                                  child: ShimmerBone(
+                                    height: 13,
+                                    radius: AppRadius.radius4,
+                                  ),
+                                ),
+                                Gap(AppSpacing.spacing12),
+                                ShimmerBone(
+                                  width: 56,
+                                  height: 13,
+                                  radius: AppRadius.radius4,
+                                ),
+                              ],
                             ),
                           ],
                         ),
                       ),
                     ),
-                  ],
-                );
-              },
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.spacing16),
-                  child: CircularProgressIndicator(),
-                ),
+                    error: (_, _) => const SizedBox.shrink(),
+                  ),
+                ],
               ),
-              error: (_, _) => const SizedBox.shrink(),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _CalmPlannedItemRow extends StatelessWidget {
+  final PlannedPurchaseModel item;
+  final bool isArabic;
+  final VoidCallback onTogglePurchased;
+  final VoidCallback onTapRow;
+
+  const _CalmPlannedItemRow({
+    required this.item,
+    required this.isArabic,
+    required this.onTogglePurchased,
+    required this.onTapRow,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final currencyDisplay = (item.currency == 'IQD' && isArabic)
+        ? 'د.ع'
+        : item.currency;
+    final categoryTitle = item.category?.getLocalizedTitle(context);
+
+    return InkWell(
+      onTap: onTapRow,
+      borderRadius: BorderRadius.circular(AppRadius.radius8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.spacing12),
+        child: Row(
+          children: [
+            // Soft minimal circular check trigger
+            InkWell(
+              onTap: onTogglePurchased,
+              customBorder: const CircleBorder(),
+              child: Container(
+                width: 22,
+                height: 22,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: item.isPurchased
+                      ? AppColors.primary
+                      : Colors.transparent,
+                  border: Border.all(
+                    color: item.isPurchased
+                        ? AppColors.primary
+                        : context.secondaryText.withValues(alpha: 0.35),
+                    width: 1.5,
+                  ),
+                ),
+                child: item.isPurchased
+                    ? const Icon(
+                        Icons.check_rounded,
+                        size: 14,
+                        color: Colors.white,
+                      )
+                    : null,
+              ),
+            ),
+            const Gap(AppSpacing.spacing12),
+
+            // Optional calm category icon badge
+            if (item.category != null) ...[
+              Container(
+                width: 34,
+                height: 34,
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: context.colors.surface.withValues(alpha: 0.7),
+                  borderRadius: BorderRadius.circular(AppRadius.radius8),
+                  border: Border.all(
+                    color: context.secondaryBorderLighter.withValues(
+                      alpha: 0.8,
+                    ),
+                  ),
+                ),
+                child: CategoryIcon(
+                  iconType: item.category!.iconType,
+                  icon: item.category!.icon,
+                  iconBackground: item.category!.iconBackground,
+                ),
+              ),
+              const Gap(AppSpacing.spacing12),
+            ],
+
+            // Title & quiet subtitle with soft priority dot
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    item.title,
+                    style: AppTextStyles.body3.semibold.copyWith(
+                      color: context.colors.onSurface,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  const Gap(AppSpacing.spacing2),
+                  Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
+                        decoration: BoxDecoration(
+                          color: item.priority.color.withValues(alpha: 0.72),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const Gap(AppSpacing.spacing4),
+                      Expanded(
+                        child: Text(
+                          categoryTitle != null && categoryTitle.isNotEmpty
+                              ? categoryTitle
+                              : item.priority.getLabel(context, isArabic),
+                          style: AppTextStyles.body5.copyWith(
+                            color: context.secondaryText,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+
+            const Gap(AppSpacing.spacing12),
+
+            // Calm, unified single-tone price
+            Text(
+              '${item.estimatedPrice.toPriceFormat()} $currencyDisplay',
+              style: AppTextStyles.body3.bold.copyWith(
+                color: context.colors.onSurface,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

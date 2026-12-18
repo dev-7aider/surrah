@@ -144,216 +144,252 @@ class _AddWidgetPromptBottomSheetState
     final l10n = AppLocalizations.of(context);
     final isDark = context.isDarkMode;
 
-    return Container(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.9,
-      ),
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.spacing20,
-        AppSpacing.spacing4,
-        AppSpacing.spacing20,
-        AppSpacing.spacing24,
-      ),
-      child: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Top Bar: Feature Pill Badge & Close (X)
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? AppColors.primaryAlpha25
-                        : AppColors.primaryAlpha10,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: AppColors.primary400.withValues(alpha: 0.35),
-                      width: 1,
+    return SafeArea(
+      top: false,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.of(context).size.height * 0.84,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.spacing20,
+            0,
+            AppSpacing.spacing20,
+            AppSpacing.spacing16,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Pinned Top Bar: Feature Pill Badge & Accessible 48x48dp Close (X)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
                     ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.auto_awesome_rounded,
-                        size: 13,
-                        color: AppColors.primary500,
+                    decoration: BoxDecoration(
+                      color: isDark
+                          ? AppColors.primaryAlpha25
+                          : AppColors.primaryAlpha10,
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: AppColors.primary400.withValues(alpha: 0.35),
+                        width: 1,
                       ),
-                      const Gap(5),
-                      Text(
-                        l10n.widgetNewFeatureBadge,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.auto_awesome_rounded,
+                          size: 13,
                           color: AppColors.primary500,
                         ),
+                        const Gap(5),
+                        Text(
+                          l10n.widgetNewFeatureBadge,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.primary500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: _handleDismiss,
+                    tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                    icon: Container(
+                      width: 34,
+                      height: 34,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: isDark
+                            ? AppColors.neutralAlpha25
+                            : AppColors.neutral100,
                       ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: isDark
+                            ? AppColors.neutral200
+                            : AppColors.neutral700,
+                      ),
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    padding: EdgeInsets.zero,
+                  ),
+                ],
+              ),
+
+              const Gap(AppSpacing.spacing4),
+
+              // Scrollable Middle Content
+              Flexible(
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Hero Visual Presentation with Ambient Glow & Smooth Animation
+                      FadeTransition(
+                        opacity: _fadeAnimation,
+                        child: ScaleTransition(
+                          scale: _scaleAnimation,
+                          child: _buildHeroMockup(isDark: isDark),
+                        ),
+                      ),
+
+                      const Gap(AppSpacing.spacing12),
+
+                      // Title & Value Subtitle
+                      Text(
+                        l10n.addWidgetTitle,
+                        textAlign: TextAlign.center,
+                        style: AppTextStyles.heading4.copyWith(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 20,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                      const Gap(AppSpacing.spacing8),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.spacing8,
+                        ),
+                        child: Text(
+                          l10n.addWidgetSubtitle,
+                          textAlign: TextAlign.center,
+                          style: AppTextStyles.body2.copyWith(
+                            color: isDark
+                                ? AppColors.neutral300
+                                : AppColors.neutral600,
+                            fontSize: 13,
+                            height: 1.45,
+                          ),
+                        ),
+                      ),
+
+                      const Gap(AppSpacing.spacing16),
+
+                      // Smart Pro Tips Section Header
+                      Row(
+                        children: [
+                          const Icon(
+                            Icons.tips_and_updates_rounded,
+                            size: 16,
+                            color: AppColors.primary500,
+                          ),
+                          const Gap(6),
+                          Text(
+                            l10n.widgetProTipsTitle,
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.primary500,
+                              letterSpacing: 0.3,
+                            ),
+                          ),
+                        ],
+                      ),
+
+                      const Gap(AppSpacing.spacing8),
+
+                      // 3 Professional Feature Tiles
+                      _buildFeatureTile(
+                        context: context,
+                        isDark: isDark,
+                        icon: HugeIcons.strokeRoundedFlash,
+                        iconColor: AppColors.primary500,
+                        iconBgColor: isDark
+                            ? AppColors.primaryAlpha25
+                            : const Color(0xFFE5F8F8),
+                        title: l10n.widgetTipSyncTitle,
+                        subtitle: l10n.widgetTipSyncSubtitle,
+                      ),
+                      const Gap(AppSpacing.spacing8),
+                      _buildFeatureTile(
+                        context: context,
+                        isDark: isDark,
+                        icon: HugeIcons.strokeRoundedAddCircle,
+                        iconColor: AppColors.purple500,
+                        iconBgColor: isDark
+                            ? AppColors.purpleAlpha25
+                            : const Color(0xFFF1ECFE),
+                        title: l10n.widgetTipQuickAddTitle,
+                        subtitle: l10n.widgetTipQuickAddSubtitle,
+                      ),
+                      const Gap(AppSpacing.spacing8),
+                      _buildFeatureTile(
+                        context: context,
+                        isDark: isDark,
+                        icon: HugeIcons.strokeRoundedShield01,
+                        iconColor: const Color(0xFF10B981),
+                        iconBgColor: isDark
+                            ? const Color(0x2810B981)
+                            : const Color(0xFFE8FAF0),
+                        title: l10n.widgetTipPrivacyTitle,
+                        subtitle: l10n.widgetTipPrivacySubtitle,
+                      ),
+
+                      const Gap(AppSpacing.spacing12),
+
+                      // Pro Tip Highlight Banner
+                      _buildProTipBanner(isDark: isDark, l10n: l10n),
+                      const Gap(AppSpacing.spacing8),
                     ],
                   ),
                 ),
-                IconButton(
-                  onPressed: _handleDismiss,
-                  icon: const Icon(Icons.close_rounded, size: 18),
-                  style: IconButton.styleFrom(
-                    backgroundColor: isDark
-                        ? AppColors.neutralAlpha25
-                        : AppColors.neutral100,
-                    foregroundColor: isDark
-                        ? AppColors.neutral200
-                        : AppColors.neutral700,
-                    padding: const EdgeInsets.all(6),
-                    minimumSize: const Size(32, 32),
+              ),
+
+              const Gap(AppSpacing.spacing12),
+
+              // Pinned Bottom Action Buttons (always visible even at 1.3x-2.0x large font!)
+              PrimaryButton(
+                label: l10n.addWidgetButton,
+                icon: Icons.widgets_rounded,
+                isLoading: _isLoading,
+                onPressed: _handleAddWidget,
+              ),
+
+              const Gap(AppSpacing.spacing8),
+
+              TextButton(
+                onPressed: _handleDismiss,
+                style: TextButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  backgroundColor: isDark
+                      ? AppColors.neutralAlpha10
+                      : AppColors.neutral100,
+                ),
+                child: Text(
+                  widget.isFromSettings
+                      ? (Directionality.of(context) == TextDirection.rtl
+                            ? 'إغلاق'
+                            : 'Close')
+                      : l10n.maybeLater,
+                  style: AppTextStyles.body1.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: 14,
+                    color: isDark ? AppColors.neutral300 : AppColors.neutral700,
                   ),
                 ),
-              ],
-            ),
-
-            const Gap(AppSpacing.spacing12),
-
-            // Hero Visual Presentation with Ambient Glow & Smooth Animation
-            FadeTransition(
-              opacity: _fadeAnimation,
-              child: ScaleTransition(
-                scale: _scaleAnimation,
-                child: _buildHeroMockup(isDark: isDark),
               ),
-            ),
-
-            const Gap(AppSpacing.spacing16),
-
-            // Title & Value Subtitle
-            Text(
-              l10n.addWidgetTitle,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.heading4.copyWith(
-                fontWeight: FontWeight.w800,
-                fontSize: 21,
-                letterSpacing: -0.3,
-              ),
-            ),
-            const Gap(AppSpacing.spacing8),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing8),
-              child: Text(
-                l10n.addWidgetSubtitle,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.body2.copyWith(
-                  color: isDark ? AppColors.neutral300 : AppColors.neutral600,
-                  fontSize: 13,
-                  height: 1.45,
-                ),
-              ),
-            ),
-
-            const Gap(AppSpacing.spacing20),
-
-            // Smart Pro Tips Section Header
-            Row(
-              children: [
-                const Icon(
-                  Icons.tips_and_updates_rounded,
-                  size: 16,
-                  color: AppColors.primary500,
-                ),
-                const Gap(6),
-                Text(
-                  l10n.widgetProTipsTitle,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.primary500,
-                    letterSpacing: 0.3,
-                  ),
-                ),
-              ],
-            ),
-
-            const Gap(AppSpacing.spacing12),
-
-            // 3 Professional Feature Tiles
-            _buildFeatureTile(
-              context: context,
-              isDark: isDark,
-              icon: HugeIcons.strokeRoundedFlash,
-              iconColor: AppColors.primary500,
-              iconBgColor: isDark
-                  ? AppColors.primaryAlpha25
-                  : const Color(0xFFE5F8F8),
-              title: l10n.widgetTipSyncTitle,
-              subtitle: l10n.widgetTipSyncSubtitle,
-            ),
-            const Gap(AppSpacing.spacing8),
-            _buildFeatureTile(
-              context: context,
-              isDark: isDark,
-              icon: HugeIcons.strokeRoundedAddCircle,
-              iconColor: AppColors.purple500,
-              iconBgColor: isDark
-                  ? AppColors.purpleAlpha25
-                  : const Color(0xFFF1ECFE),
-              title: l10n.widgetTipQuickAddTitle,
-              subtitle: l10n.widgetTipQuickAddSubtitle,
-            ),
-            const Gap(AppSpacing.spacing8),
-            _buildFeatureTile(
-              context: context,
-              isDark: isDark,
-              icon: HugeIcons.strokeRoundedShield01,
-              iconColor: const Color(0xFF10B981),
-              iconBgColor: isDark
-                  ? const Color(0x2810B981)
-                  : const Color(0xFFE8FAF0),
-              title: l10n.widgetTipPrivacyTitle,
-              subtitle: l10n.widgetTipPrivacySubtitle,
-            ),
-
-            const Gap(AppSpacing.spacing12),
-
-            // Pro Tip Highlight Banner
-            _buildProTipBanner(isDark: isDark, l10n: l10n),
-
-            const Gap(AppSpacing.spacing24),
-
-            // Action Buttons
-            PrimaryButton(
-              label: l10n.addWidgetButton,
-              icon: Icons.widgets_rounded,
-              isLoading: _isLoading,
-              onPressed: _handleAddWidget,
-            ),
-
-            const Gap(AppSpacing.spacing8),
-
-            // Secondary Button: Maybe Later or Close
-            TextButton(
-              onPressed: _handleDismiss,
-              style: TextButton.styleFrom(
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                backgroundColor: isDark
-                    ? AppColors.neutralAlpha10
-                    : AppColors.neutral100,
-              ),
-              child: Text(
-                widget.isFromSettings ? (Directionality.of(context) == TextDirection.rtl ? 'إغلاق' : 'Close') : l10n.maybeLater,
-                style: AppTextStyles.body1.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
-                  color: isDark ? AppColors.neutral300 : AppColors.neutral700,
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -367,8 +403,8 @@ class _AddWidgetPromptBottomSheetState
         children: [
           // Soft Ambient Aura Glow
           Container(
-            width: 260,
-            height: 220,
+            width: 200,
+            height: 155,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
               gradient: RadialGradient(
@@ -388,8 +424,8 @@ class _AddWidgetPromptBottomSheetState
 
           // High-Res Mockup Image
           Container(
-            height: 220,
-            constraints: const BoxConstraints(maxWidth: 320),
+            height: 155,
+            constraints: const BoxConstraints(maxWidth: 280),
             child: Image.asset(
               'assets/promotions/home_widget_mockup.png',
               fit: BoxFit.contain,

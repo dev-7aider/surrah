@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -120,10 +122,20 @@ class KhumsYearDetailScreen extends ConsumerWidget {
                 sourcesAsync.when(
                   data: (sources) {
                     if (sources.isEmpty) {
-                      return Text(
-                        l10n.noData,
-                        style: AppTextStyles.body3.copyWith(
-                          color: context.secondaryText,
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: context.secondaryBackground,
+                          borderRadius: BorderRadius.circular(
+                            AppRadius.radius12,
+                          ),
+                          border: Border.all(
+                            color: context.secondaryBorderLighter,
+                          ),
+                        ),
+                        child: AppEmptyState(
+                          scene: EmptyVectorScene.khums,
+                          compact: true,
+                          title: l10n.noData,
                         ),
                       );
                     }
@@ -161,8 +173,10 @@ class KhumsYearDetailScreen extends ConsumerWidget {
                       }).toList(),
                     );
                   },
-                  loading: () => const Center(
-                    child: CircularProgressIndicator(),
+                  loading: () => const AppShimmerTileList(
+                    itemCount: 2,
+                    compact: true,
+                    padding: EdgeInsets.zero,
                   ),
                   error: (e, st) => Text('Error: $e'),
                 ),
@@ -238,14 +252,18 @@ class KhumsYearDetailScreen extends ConsumerWidget {
                       ],
                     );
                   },
-                  loading: () => const SizedBox.shrink(),
+                  loading: () => const AppShimmerTileList(
+                    itemCount: 2,
+                    compact: true,
+                    padding: EdgeInsets.zero,
+                  ),
                   error: (e, st) => const SizedBox.shrink(),
                 ),
               ],
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppShimmerDetailScreen(),
         error: (e, st) => Center(child: Text('Error: $e')),
       ),
     );

@@ -96,26 +96,7 @@ class BalanceCard extends ConsumerWidget {
           ],
         );
       },
-      loading: () => Container(
-        // Basic loading state
-        width: double.infinity,
-        padding: const EdgeInsets.all(AppSpacing.spacing16),
-        decoration: BoxDecoration(
-          color: context.secondaryBackground,
-          borderRadius: BorderRadius.circular(AppRadius.radius16),
-          border: Border.all(color: context.secondaryBorderLighter),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.myBalance, style: AppTextStyles.body3),
-            const Gap(AppSpacing.spacing8),
-            const WalletSwitcherDropdown(), // Show dropdown even when loading
-            const Gap(AppSpacing.spacing8),
-            const CircularProgressIndicator.adaptive(),
-          ],
-        ),
-      ),
+      loading: () => const AppShimmerBalanceCard(),
       error: (error, stack) => Container(
         // Basic error state
         width: double.infinity,

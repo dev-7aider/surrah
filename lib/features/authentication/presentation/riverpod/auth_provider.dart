@@ -139,8 +139,11 @@ class AuthNotifier extends Notifier<UserModel> {
       // Validate username
       if (username.trim().isEmpty) {
         if (context.mounted) {
+          final isAr = Localizations.localeOf(context).languageCode == 'ar';
           Toast.show(
-            'Please enter a name.',
+            isAr
+                ? 'يرجى إدخال اسمك للمتابعة.'
+                : 'Please enter your name to continue.',
             type: ToastificationType.error,
           );
         }
@@ -223,14 +226,14 @@ class AuthNotifier extends Notifier<UserModel> {
           prefs.getBool('has_seen_widget_prompt') ?? false;
 
       if (!hasSeenWidgetPrompt && context.mounted) {
-        AddWidgetPromptBottomSheet.show(
-          context,
-          onProceed: () {
-            if (context.mounted) {
-              context.replace(Routes.main);
-            }
-          },
-        );
+        // Persist immediately so barrier-tap, swipe-down, or back key never traps the user in a loop
+        await prefs.setBool('has_seen_widget_prompt', true);
+        if (context.mounted) {
+          await AddWidgetPromptBottomSheet.show(context);
+        }
+        if (context.mounted) {
+          context.replace(Routes.main);
+        }
         return;
       }
 

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -57,12 +58,14 @@ class CustomScaffold extends StatelessWidget {
           elevation: 0,
           automaticallyImplyLeading: false,
           scrolledUnderElevation: 0,
+          leadingWidth: 56,
           leading: !showBackButton
               ? null
               : Padding(
-                  padding: const EdgeInsets.only(left: 6),
+                  padding: const EdgeInsetsDirectional.only(start: 4),
                   child: CustomIconButton(
                     context,
+                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
                     onPressed: () {
                       if (context.canPop()) {
                         context.pop();
@@ -79,7 +82,7 @@ class CustomScaffold extends StatelessWidget {
           title: title.isEmpty
               ? null
               : Text(title, style: AppTextStyles.heading6),
-          actions: [...?actions, const Gap(AppSpacing.spacing16)],
+          actions: [...?actions, const Gap(AppSpacing.spacing8)],
           //  bottom: !showBalance ? null : BalanceStatusBar(),
         ),
         body: body,

@@ -160,7 +160,7 @@ class SpendingProgressChart extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator.adaptive()),
+      loading: () => const AppShimmerSpendingProgress(),
       error: (error, stack) =>
           Center(child: Text('Error loading spending data: $error')),
     );

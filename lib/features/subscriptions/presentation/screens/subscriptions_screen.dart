@@ -4,10 +4,10 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
-import 'package:pockaw/core/components/buttons/primary_button.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
-import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
 import 'package:pockaw/core/router/routes.dart';
@@ -108,69 +108,36 @@ class _SubscriptionTabListState extends ConsumerState<_SubscriptionTabList>
       data: (allSubs) {
         final filtered = _filter(allSubs);
         if (filtered.isEmpty) {
-          return Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(AppSpacing.spacing32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      color: context.purpleBackground,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: context.purpleBorderLighter),
-                    ),
-                    child: Center(
-                      child: HugeIcon(
-                        icon: HugeIcons.strokeRoundedRepeat,
-                        color: context.purpleIcon,
-                        size: 36,
-                      ),
-                    ),
-                  ),
-                  const Gap(AppSpacing.spacing16),
-                  Text(
-                    allSubs.isEmpty
-                        ? t('لا توجد اشتراكات مسجلة بعد', 'No subscriptions yet')
-                        : t(
-                            'لا توجد اشتراكات في هذا التصنيف',
-                            'No subscriptions in this tab',
-                          ),
-                    style: AppTextStyles.heading6,
-                    textAlign: TextAlign.center,
-                  ),
-                  const Gap(AppSpacing.spacing8),
-                  Text(
-                    allSubs.isEmpty
-                        ? t(
-                            'أضف اشتراكاتك الشهرية، السنوية، الأسبوعية أو اليومية لمتابعة مواعيد انتهائها وتلقي تنبيه قبل موعد التجديد.',
-                            'Track your monthly, yearly, weekly, or daily subscriptions and get notified before they expire.',
-                          )
-                        : t(
-                            'يمكنك التبديل إلى تبويب آخر أو إضافة اشتراك جديد.',
-                            'Switch to another tab or add a new subscription.',
-                          ),
-                    style: AppTextStyles.body4.copyWith(
-                      color: context.secondaryText,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  if (allSubs.isEmpty) ...[
-                    const Gap(AppSpacing.spacing20),
-                    SizedBox(
-                      width: 220,
-                      child: PrimaryButton(
-                        label: t('إضافة اشتراك جديد', 'Add Subscription'),
-                        borderRadius: BorderRadius.circular(AppRadius.radius12),
-                        onPressed: () => context.push(Routes.subscriptionForm),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
+          return AppEmptyState(
+            scene: EmptyVectorScene.subscriptions,
+            compact: true,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.spacing24,
+              AppSpacing.spacing16,
+              AppSpacing.spacing24,
+              90,
             ),
+            title: allSubs.isEmpty
+                ? t('لا توجد اشتراكات مسجلة بعد', 'No subscriptions yet')
+                : t(
+                    'لا توجد اشتراكات في هذا التصنيف',
+                    'No subscriptions in this tab',
+                  ),
+            subtitle: allSubs.isEmpty
+                ? t(
+                    'أضف اشتراكاتك الشهرية، السنوية، الأسبوعية أو اليومية لمتابعة مواعيد انتهائها وتلقي تنبيه قبل موعد التجديد.',
+                    'Track your monthly, yearly, weekly, or daily subscriptions and get notified before they expire.',
+                  )
+                : t(
+                    'يمكنك التبديل إلى تبويب آخر أو إضافة اشتراك جديد.',
+                    'Switch to another tab or add a new subscription.',
+                  ),
+            actionLabel: allSubs.isEmpty
+                ? t('إضافة اشتراك جديد', 'Add Subscription')
+                : null,
+            onAction: allSubs.isEmpty
+                ? () => context.push(Routes.subscriptionForm)
+                : null,
           );
         }
 
@@ -188,7 +155,16 @@ class _SubscriptionTabListState extends ConsumerState<_SubscriptionTabList>
               const Gap(AppSpacing.spacing12),
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator.adaptive()),
+      loading: () => const AppShimmerCardList(
+        itemCount: 3,
+        shrinkWrap: false,
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.spacing16,
+          AppSpacing.spacing4,
+          AppSpacing.spacing16,
+          100,
+        ),
+      ),
       error: (e, _) => Center(
         child: Text('Error: $e', style: AppTextStyles.body3),
       ),

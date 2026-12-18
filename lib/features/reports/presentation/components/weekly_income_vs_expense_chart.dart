@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:pockaw/core/components/charts/chart_container.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -42,7 +43,12 @@ class WeeklyIncomeExpenseChart extends ConsumerWidget {
   ) {
     // Check if we have any data to show
     if (data.every((e) => e.income == 0 && e.expense == 0)) {
-      return ChartContainer.errorText(l10n.noTransactionDataAvailable);
+      return AppEmptyState(
+        scene: EmptyVectorScene.reports,
+        compact: true,
+        padding: EdgeInsets.zero,
+        title: l10n.noTransactionDataAvailable,
+      );
     }
 
     // Calculate max Y to give some headroom

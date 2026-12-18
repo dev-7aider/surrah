@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/primary_button.dart';
 import 'package:pockaw/core/components/dialogs/toast.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -118,7 +120,10 @@ class _PlannedPurchasesScreenState
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 1. Total Planned Budget Header Card
-            PlannedBudgetHeaderCard(summary: summary),
+            if (activeItemsAsync.isLoading && !activeItemsAsync.hasValue)
+              const AppShimmerBalanceCard()
+            else
+              PlannedBudgetHeaderCard(summary: summary),
             const Gap(AppSpacing.spacing16),
 
             // 2. Active Purchases (To Buy) Header
@@ -133,20 +138,15 @@ class _PlannedPurchasesScreenState
               data: (items) {
                 if (items.isEmpty) {
                   return Container(
-                    padding: const EdgeInsets.all(AppSpacing.spacing16),
                     decoration: BoxDecoration(
                       color: context.secondaryBackground,
                       borderRadius: BorderRadius.circular(AppRadius.radius12),
                       border: Border.all(color: context.secondaryBorderLighter),
                     ),
-                    child: Center(
-                      child: Text(
-                        l10n.noActivePurchases,
-                        style: AppTextStyles.body3.copyWith(
-                          color: context.secondaryText,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
+                    child: AppEmptyState(
+                      scene: EmptyVectorScene.plannedPurchases,
+                      compact: true,
+                      title: l10n.noActivePurchases,
                     ),
                   );
                 }
@@ -162,11 +162,10 @@ class _PlannedPurchasesScreenState
                   }).toList(),
                 );
               },
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.spacing16),
-                  child: CircularProgressIndicator(),
-                ),
+              loading: () => const AppShimmerTileList(
+                itemCount: 3,
+                compact: true,
+                padding: EdgeInsets.zero,
               ),
               error: (e, st) => Text('Error: $e'),
             ),
@@ -230,19 +229,15 @@ class _PlannedPurchasesScreenState
               data: (items) {
                 if (items.isEmpty) {
                   return Container(
-                    padding: const EdgeInsets.all(AppSpacing.spacing16),
                     decoration: BoxDecoration(
                       color: context.secondaryBackground,
                       borderRadius: BorderRadius.circular(AppRadius.radius12),
                       border: Border.all(color: context.secondaryBorderLighter),
                     ),
-                    child: Center(
-                      child: Text(
-                        l10n.noPurchasedHistory,
-                        style: AppTextStyles.body3.copyWith(
-                          color: context.secondaryText,
-                        ),
-                      ),
+                    child: AppEmptyState(
+                      scene: EmptyVectorScene.transactions,
+                      compact: true,
+                      title: l10n.noPurchasedHistory,
                     ),
                   );
                 }
@@ -257,11 +252,10 @@ class _PlannedPurchasesScreenState
                   }).toList(),
                 );
               },
-              loading: () => const Center(
-                child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.spacing16),
-                  child: CircularProgressIndicator(),
-                ),
+              loading: () => const AppShimmerTileList(
+                itemCount: 3,
+                compact: true,
+                padding: EdgeInsets.zero,
               ),
               error: (e, st) => Text('Error: $e'),
             ),

@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -85,12 +87,35 @@ class PlannedPurchasesHistoryScreen extends ConsumerWidget {
       body: historyAsync.when(
         data: (allItems) {
           if (allItems.isEmpty) {
-            return Center(
-              child: Text(
-                activeFilter != null && activeFilter.isActive
-                    ? l10n.noPurchasedItemsFound
-                    : l10n.noPurchasedHistory,
-              ),
+            final isAr = Localizations.localeOf(context).languageCode == 'ar';
+            final hasFilter = activeFilter != null && activeFilter.isActive;
+            return AppEmptyState(
+              scene: EmptyVectorScene.plannedPurchases,
+              badgeText: l10n.plannedPurchasesHistory,
+              badgeIcon: HugeIcons.strokeRoundedShoppingBag01,
+              title: hasFilter
+                  ? l10n.noPurchasedItemsFound
+                  : l10n.noPurchasedHistory,
+              subtitle: hasFilter
+                  ? (isAr
+                        ? 'لا توجد مشتريات سابقة مطابقة للفلتر المحدد. جرّب تعديل الفلتر.'
+                        : 'No purchased items match your filter. Try adjusting the filter.')
+                  : (isAr
+                        ? 'عند إتمام شراء أي عنصر من قائمة مشترياتك المخططة، سيظهر سجله الكامل هنا.'
+                        : 'Items you mark as purchased from your planned list will appear here.'),
+              actionLabel: hasFilter
+                  ? (isAr ? 'تعديل الفلتر' : 'Adjust Filter')
+                  : null,
+              actionIcon: HugeIcons.strokeRoundedFilter,
+              onAction: hasFilter
+                  ? () {
+                      context.openBottomSheet(
+                        child: PlannedPurchasesFilterBottomSheet(
+                          initialFilter: activeFilter,
+                        ),
+                      );
+                    }
+                  : null,
             );
           }
 
@@ -153,7 +178,18 @@ class PlannedPurchasesHistoryScreen extends ConsumerWidget {
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => ListView(
+          padding: const EdgeInsets.all(AppSpacing.spacing16),
+          physics: const NeverScrollableScrollPhysics(),
+          children: const [
+            AppShimmerBalanceCard(),
+            Gap(AppSpacing.spacing16),
+            AppShimmerTileList(
+              itemCount: 4,
+              padding: EdgeInsets.zero,
+            ),
+          ],
+        ),
         error: (e, _) => Center(child: Text('Error: $e')),
       ),
     );

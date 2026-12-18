@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -17,6 +18,10 @@ class SubscriptionSummaryCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final subsAsync = ref.watch(subscriptionsListProvider);
+    if (subsAsync.isLoading && !subsAsync.hasValue) {
+      return const AppShimmerBalanceCard();
+    }
     final summary = ref.watch(subscriptionSummaryProvider);
     final wallet = ref.watch(activeWalletProvider).asData?.value;
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';

@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
-import 'package:pockaw/core/constants/app_text_styles.dart';
 import 'package:pockaw/features/budget/presentation/components/budget_card.dart';
 import 'package:pockaw/features/budget/presentation/riverpod/budget_providers.dart';
 
@@ -19,14 +20,10 @@ class BudgetCardHolder extends ConsumerWidget {
     return budgetsAsync.when(
       data: (budgets) {
         if (budgets.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.spacing20),
-              child: Text(
-                l10n.noBudgetsFoundCreateOne,
-                style: AppTextStyles.body2,
-              ),
-            ),
+          return AppEmptyState(
+            scene: EmptyVectorScene.budgets,
+            compact: true,
+            title: l10n.noBudgetsFoundCreateOne,
           );
         }
         return ListView.separated(
@@ -40,7 +37,7 @@ class BudgetCardHolder extends ConsumerWidget {
           itemCount: budgets.length,
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppShimmerCardList(itemCount: 3),
       error: (err, stack) => Center(child: Text(l10n.budgetDetailsCouldNotBeLoaded)),
     );
   }

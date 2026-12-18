@@ -3,6 +3,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
 import 'package:pockaw/core/components/buttons/menu_tile_button.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -41,8 +43,18 @@ class WalletsScreen extends ConsumerWidget {
       body: allWalletsAsync.when(
         data: (wallets) {
           if (wallets.isEmpty) {
-            return Center(
-              child: Text(l10n.noWalletSelected),
+            final isAr = Localizations.localeOf(context).languageCode == 'ar';
+            return AppEmptyState(
+              scene: EmptyVectorScene.wallets,
+              badgeText: l10n.accounts,
+              badgeIcon: HugeIcons.strokeRoundedWallet02,
+              title: l10n.noWalletSelected,
+              subtitle: isAr
+                  ? 'أضف محفظتك الأولى لتنظيم أرصدتك ومعاملاتك بمختلف العملات.'
+                  : 'Create your first wallet to organize your balances and multi-currency accounts.',
+              actionLabel: isAr ? 'إضافة محفظة جديدة' : 'Add Account',
+              onAction: () =>
+                  context.openBottomSheet(child: const WalletFormBottomSheet()),
             );
           }
           return ListView.separated(
@@ -89,7 +101,11 @@ class WalletsScreen extends ConsumerWidget {
                 const SizedBox(height: AppSpacing.spacing8),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppShimmerTileList(
+          itemCount: 4,
+          shrinkWrap: false,
+          padding: EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
+        ),
         error: (error, stack) => Center(child: Text('Error: $error')),
       ),
     );

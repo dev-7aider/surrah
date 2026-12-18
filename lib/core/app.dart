@@ -16,6 +16,7 @@ import 'package:pockaw/l10n/app_localizations.dart';
 
 import 'package:home_widget/home_widget.dart';
 import 'package:pockaw/core/constants/app_font_families.dart';
+import 'package:pockaw/core/services/notification_service/notification_service.dart';
 import 'package:pockaw/core/services/widget_service/widget_service.dart';
 import 'package:pockaw/core/services/widget_service/widget_sync_provider.dart';
 import 'package:pockaw/core/services/notification_service/notification_sync_provider.dart';
@@ -31,11 +32,23 @@ class MyApp extends ConsumerStatefulWidget {
 
 class _MyAppState extends ConsumerState<MyApp> {
   StreamSubscription<Uri?>? _widgetSubscription;
+  Timer? _deferredSyncTimer;
+  bool _backgroundSyncEnabled = false;
 
   @override
   void initState() {
     super.initState();
-    _initHomeWidgetDeepLinks();
+    // Defer platform channels & SQLite stream watchers until the Lottie splash
+    // animation is already running smoothly on screen.
+    _deferredSyncTimer = Timer(const Duration(milliseconds: 650), () async {
+      await WidgetService.initialize();
+      await NotificationService.initialize();
+      if (!mounted) return;
+      _initHomeWidgetDeepLinks();
+      setState(() {
+        _backgroundSyncEnabled = true;
+      });
+    });
   }
 
   Future<void> _initHomeWidgetDeepLinks() async {
@@ -53,14 +66,17 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   void dispose() {
+    _deferredSyncTimer?.cancel();
     _widgetSubscription?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(autoWidgetSyncProvider);
-    ref.watch(autoNotificationSyncProvider);
+    if (_backgroundSyncEnabled) {
+      ref.watch(autoWidgetSyncProvider);
+      ref.watch(autoNotificationSyncProvider);
+    }
     final themeMode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeNotifierProvider);
 

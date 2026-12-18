@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:pockaw/core/database/database_provider.dart';
@@ -19,44 +21,53 @@ final autoWidgetSyncProvider = Provider<void>((ref) {
 
   // Listen to locale changes
   ref.listen(localeNotifierProvider, (previous, next) {
-    syncService.syncWidgetData();
+    syncService.requestSync();
   });
 
   // Listen to active wallet & visibility changes
   ref.listen(activeWalletProvider, (previous, next) {
-    syncService.syncWidgetData();
+    syncService.requestSync();
   });
   ref.listen(walletAmountVisibilityProvider, (previous, next) {
-    syncService.syncWidgetData();
+    syncService.requestSync();
   });
 
   // Listen to transaction & budget stream updates from database
   final db = ref.watch(databaseProvider);
   final sub1 = db.transactionDao.watchAllTransactionsWithDetails().listen((_) {
-    syncService.syncWidgetData();
+    syncService.requestSync();
   });
   final sub2 = db.budgetDao.watchAllBudgets().listen((_) {
-    syncService.syncWidgetData();
+    syncService.requestSync();
   });
   final sub3 = db.walletDao.watchAllWallets().listen((_) {
-    syncService.syncWidgetData();
+    syncService.requestSync();
   });
 
   ref.onDispose(() {
     sub1.cancel();
     sub2.cancel();
     sub3.cancel();
+    syncService.dispose();
   });
 
   // Defer initial sync after app is fully rendered to avoid startup jank
-  Future.delayed(const Duration(seconds: 2), () => syncService.syncWidgetData());
+  Future.delayed(const Duration(seconds: 2), () => syncService.requestSync());
 });
 
 class WidgetSyncService {
   final AppDatabase db;
   final Ref ref;
+  Timer? _debounce;
 
   WidgetSyncService(this.db, this.ref);
+
+  void dispose() => _debounce?.cancel();
+
+  void requestSync() {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 900), syncWidgetData);
+  }
 
   /// Synchronize app active wallet, cash flow & transaction data with native Android & iOS Widgets
   Future<void> syncWidgetData() async {

@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -83,9 +84,9 @@ class BudgetDetailsScreen extends ConsumerWidget {
         );
       },
       loading: () => CustomScaffold(
-        title: l10n.loadingBudget,
+        title: l10n.budgetDetails,
         showBackButton: true,
-        body: const Center(child: CircularProgressIndicator()),
+        body: const AppShimmerDetailScreen(),
       ),
       error: (err, stack) => CustomScaffold(
         title: l10n.budgetDetails,

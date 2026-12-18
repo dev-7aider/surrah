@@ -12,7 +12,8 @@ import 'package:pockaw/core/components/buttons/menu_tile_button.dart';
 import 'package:pockaw/core/components/buttons/primary_button.dart';
 import 'package:pockaw/core/components/chips/custom_chip.dart';
 import 'package:pockaw/core/components/dialogs/toast.dart';
-import 'package:pockaw/core/components/loading_indicators/loading_indicator.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -155,7 +156,17 @@ class GoalDetailsScreen extends ConsumerWidget {
                 return Center(child: Text('Error: $error'));
               },
               loading: () {
-                return Center(child: LoadingIndicator());
+                return const Column(
+                  children: [
+                    AppShimmerFeatureCard(),
+                    Gap(AppSpacing.spacing16),
+                    AppShimmerTileList(
+                      itemCount: 3,
+                      compact: true,
+                      padding: EdgeInsets.zero,
+                    ),
+                  ],
+                );
               },
             ),
           ),
@@ -190,7 +201,10 @@ class GoalDetailsScreen extends ConsumerWidget {
                       );
                     },
                     error: (e, _) => Container(),
-                    loading: () => Container(),
+                    loading: () => const AppShimmerInline(
+                      width: 90,
+                      height: 20,
+                    ),
                   ),
                 ],
               ),

@@ -3,10 +3,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:pockaw/core/components/charts/chart_container.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
-import 'package:pockaw/core/components/loading_indicators/loading_indicator.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/extensions/double_extension.dart';
 import 'package:pockaw/core/extensions/text_style_extensions.dart';
 import 'package:pockaw/features/reports/data/models/monthly_financial_summary_model.dart';
@@ -30,7 +31,23 @@ class SixMonthsIncomeExpenseChart extends ConsumerWidget {
       height: 300,
       chart: summaryAsync.when(
         data: (data) => _buildChart(context, data, ref, l10n),
-        loading: () => const Center(child: LoadingIndicator()),
+        loading: () => const AppShimmer(
+          child: Padding(
+            padding: EdgeInsets.only(top: 12, bottom: 8),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                ShimmerBone(width: 22, height: 74, radius: AppRadius.radius8),
+                ShimmerBone(width: 22, height: 120, radius: AppRadius.radius8),
+                ShimmerBone(width: 22, height: 92, radius: AppRadius.radius8),
+                ShimmerBone(width: 22, height: 146, radius: AppRadius.radius8),
+                ShimmerBone(width: 22, height: 104, radius: AppRadius.radius8),
+                ShimmerBone(width: 22, height: 132, radius: AppRadius.radius8),
+              ],
+            ),
+          ),
+        ),
         error: (err, stack) => Center(child: Text('Error loading data: $err')),
       ),
     );
@@ -43,7 +60,12 @@ class SixMonthsIncomeExpenseChart extends ConsumerWidget {
     AppLocalizations l10n,
   ) {
     if (data.isEmpty || data.every((e) => e.income == 0 && e.expense == 0)) {
-      return Center(child: Text(l10n.noTransactionDataAvailable));
+      return AppEmptyState(
+        scene: EmptyVectorScene.reports,
+        compact: true,
+        padding: EdgeInsets.zero,
+        title: l10n.noTransactionDataAvailable,
+      );
     }
 
     // Calculate max Y to give some headroom

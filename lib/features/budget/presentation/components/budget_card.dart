@@ -3,6 +3,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/progress_indicators/progress_bar.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -72,32 +73,56 @@ class BudgetCard extends ConsumerWidget {
               ),
             ),
             const Gap(AppSpacing.spacing8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '$currency ${remainingAmount.toPriceFormat()} ${l10n.left}',
-                  style: AppTextStyles.body4.bold.copyWith(
-                    color: remainingAmount < 0
-                        ? AppColors.red
-                        : AppColors.green200,
-                  ),
-                ),
-                Text(
-                  '$currency ${spentAmount.toPriceFormat()} ${l10n.ofTotal} ${budget.amount.toPriceFormat()}',
-                  textAlign: TextAlign.right,
-                  style: AppTextStyles.body4.bold,
-                ),
-              ],
-            ),
-            const Gap(AppSpacing.spacing8),
             if (spentAmountAsync is AsyncLoading)
-              const SizedBox(
-                height: 4,
-                child: LinearProgressIndicator(),
-              ) // Small loader for progress
-            else
+              const AppShimmer(
+                child: Column(
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        ShimmerBone(
+                          width: 84,
+                          height: 12,
+                          radius: AppRadius.radius4,
+                        ),
+                        ShimmerBone(
+                          width: 110,
+                          height: 12,
+                          radius: AppRadius.radius4,
+                        ),
+                      ],
+                    ),
+                    Gap(AppSpacing.spacing8),
+                    ShimmerBone(
+                      width: double.infinity,
+                      height: 8,
+                      radius: AppRadius.radiusFull,
+                    ),
+                  ],
+                ),
+              )
+            else ...[
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '$currency ${remainingAmount.toPriceFormat()} ${l10n.left}',
+                    style: AppTextStyles.body4.bold.copyWith(
+                      color: remainingAmount < 0
+                          ? AppColors.red
+                          : AppColors.green200,
+                    ),
+                  ),
+                  Text(
+                    '$currency ${spentAmount.toPriceFormat()} ${l10n.ofTotal} ${budget.amount.toPriceFormat()}',
+                    textAlign: TextAlign.right,
+                    style: AppTextStyles.body4.bold,
+                  ),
+                ],
+              ),
+              const Gap(AppSpacing.spacing8),
               ProgressBar(value: progress),
+            ],
           ],
         ),
       ),

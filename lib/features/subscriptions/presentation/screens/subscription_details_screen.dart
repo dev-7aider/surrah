@@ -7,6 +7,7 @@ import 'package:pockaw/core/components/bottom_sheets/alert_bottom_sheet.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
 import 'package:pockaw/core/components/buttons/primary_button.dart';
 import 'package:pockaw/core/components/dialogs/toast.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -368,7 +369,7 @@ class SubscriptionDetailsScreen extends ConsumerWidget {
         title: t('تفاصيل الاشتراك', 'Subscription Details'),
         showBackButton: true,
         showBalance: false,
-        body: const Center(child: CircularProgressIndicator.adaptive()),
+        body: const AppShimmerDetailScreen(),
       ),
       error: (e, _) => CustomScaffold(
         title: t('تفاصيل الاشتراك', 'Subscription Details'),

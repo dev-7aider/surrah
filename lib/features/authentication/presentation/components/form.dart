@@ -7,10 +7,12 @@ class Form extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final l10n = AppLocalizations.of(context);
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+
     return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(0, AppSpacing.spacing16, 0, 128),
       child: Column(
         children: [
-          const Gap(AppSpacing.spacing56),
           const LoginImagePicker(),
           const Gap(AppSpacing.spacing20),
           Column(
@@ -30,22 +32,30 @@ class Form extends HookConsumerWidget {
           Column(
             spacing: AppSpacing.spacing16,
             children: [
-              CustomTextField(
-                context: context,
-                controller: nameField,
-                label: l10n.accountName,
-                hint: 'John Doe',
-                prefixIcon: HugeIcons.strokeRoundedTextSmallcaps,
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: nameField,
+                builder: (context, value, _) {
+                  final hasText = value.text.isNotEmpty;
+                  return CustomTextField(
+                    context: context,
+                    controller: nameField,
+                    label: l10n.accountName,
+                    hint: isAr ? 'اكتب اسمك هنا...' : 'Enter your name...',
+                    isRequired: true,
+                    textInputAction: TextInputAction.done,
+                    prefixIcon: HugeIcons.strokeRoundedTextSmallcaps,
+                    suffixIcon: hasText
+                        ? HugeIcons.strokeRoundedCancel01
+                        : null,
+                    onTapSuffixIcon: hasText ? () => nameField.clear() : null,
+                  );
+                },
               ),
               const CreateFirstWalletField(),
             ],
           ),
           const Gap(AppSpacing.spacing20),
           const LoginInfo(),
-          const Gap(AppSpacing.spacing20),
-//          const GoogleSignInButton(),
-          const Gap(AppSpacing.spacing56),
-          const Gap(AppSpacing.spacing56),
         ],
       ),
     );

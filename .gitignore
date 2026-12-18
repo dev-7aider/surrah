@@ -65,3 +65,5 @@ lib/firebase_options.dart
 GEMINI.md
 *.txt
 sqlite
+# OneDrive conflict duplicates
+*-7aiDER*

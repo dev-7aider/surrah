@@ -7,6 +7,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/progress_indicators/custom_progress_indicator.dart';
 import 'package:pockaw/core/components/progress_indicators/custom_progress_indicator_legend.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
@@ -111,7 +112,7 @@ class DashboardScreen extends ConsumerWidget {
           child: Header(),
         ),
         body: displayState.isLoading
-            ? const Center(child: CircularProgressIndicator.adaptive())
+            ? const AppShimmerDashboard()
             : visibleSections.isEmpty
                 ? (displayState.hasAnyPopulatedSection &&
                           displayState.allHiddenByPreferences

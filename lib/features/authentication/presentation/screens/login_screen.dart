@@ -81,21 +81,23 @@ class LoginScreen extends HookConsumerWidget {
       actions: [
         CustomIconButton(
           context,
+          tooltip: Localizations.localeOf(context).languageCode == 'ar'
+              ? 'سجل التشخيص'
+              : 'Diagnostic logs',
           onPressed: () => context.openBottomSheet(
             child: ReportLogFileDialog(),
           ),
           icon: HugeIcons.strokeRoundedAlertDiamond,
           themeMode: context.themeMode,
         ),
-        Gap(AppSpacing.spacing8),
         CustomIconButton(
           context,
+          tooltip: l10n.restoreData,
           onPressed: restoreData,
           icon: HugeIcons.strokeRoundedDatabaseImport,
           themeMode: context.themeMode,
         ),
-        Gap(AppSpacing.spacing8),
-        ThemeModeSwitcher(),
+        const ThemeModeSwitcher(),
       ],
       body: Stack(
         fit: StackFit.expand,

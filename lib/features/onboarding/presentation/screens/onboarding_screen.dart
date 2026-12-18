@@ -24,39 +24,52 @@ class OnboardingScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Container(
-            // color: Colors.yellow,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Image.asset(
-                  'assets/icon/icon.png',
-                  width: 250,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final compactHeight = constraints.maxHeight < 640;
+              return SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  12,
+                  20,
+                  compactHeight ? 110 : 130,
                 ),
-                const Gap(16),
-                Text(
-                  l10n.welcomeTo,
-                  style: AppTextStyles.heading2,
-                  textAlign: TextAlign.center,
-                ),
-                Text(
-                  '${l10n.appName}!',
-                  style: AppTextStyles.heading2,
-                  textAlign: TextAlign.center,
-                ),
-                const Gap(16),
-                Text(
-                  l10n.onboardingDescription,
-                  style: AppTextStyles.body1.copyWith(
-                    fontVariations: [const FontVariation.weight(500)],
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: (constraints.maxHeight - 140).clamp(0.0, double.infinity),
                   ),
-                  textAlign: TextAlign.center,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Image.asset(
+                        'assets/icon/icon.png',
+                        width: compactHeight ? 180 : 230,
+                      ),
+                      const Gap(16),
+                      Text(
+                        l10n.welcomeTo,
+                        style: AppTextStyles.heading2,
+                        textAlign: TextAlign.center,
+                      ),
+                      Text(
+                        '${l10n.appName}!',
+                        style: AppTextStyles.heading2,
+                        textAlign: TextAlign.center,
+                      ),
+                      const Gap(16),
+                      Text(
+                        l10n.onboardingDescription,
+                        style: AppTextStyles.body1.copyWith(
+                          fontVariations: const [FontVariation.weight(500)],
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ],
+                  ),
                 ),
-                const Gap(150),
-              ],
-            ),
+              );
+            },
           ),
           const GetStartedButton(),
         ],

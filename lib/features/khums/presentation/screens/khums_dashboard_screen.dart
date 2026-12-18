@@ -6,6 +6,8 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
 import 'package:pockaw/core/components/buttons/primary_button.dart';
 import 'package:pockaw/core/components/dialogs/toast.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -255,10 +257,8 @@ class _KhumsDashboardScreenState extends ConsumerState<KhumsDashboardScreen> {
                                 inactiveColor: context.secondaryBorderLighter,
                               );
                             },
-                            loading: () => const SizedBox(
-                              width: 54,
-                              height: 54,
-                              child: CircularProgressIndicator(strokeWidth: 2),
+                            loading: () => const AppShimmer(
+                              child: ShimmerBone.circle(size: 54),
                             ),
                             error: (e, st) => const SizedBox.shrink(),
                           ),
@@ -402,7 +402,6 @@ class _KhumsDashboardScreenState extends ConsumerState<KhumsDashboardScreen> {
                       data: (sources) {
                         if (sources.isEmpty) {
                           return Container(
-                            padding: const EdgeInsets.all(AppSpacing.spacing16),
                             decoration: BoxDecoration(
                               color: context.secondaryBackground,
                               borderRadius: BorderRadius.circular(
@@ -412,13 +411,13 @@ class _KhumsDashboardScreenState extends ConsumerState<KhumsDashboardScreen> {
                                 color: context.secondaryBorderLighter,
                               ),
                             ),
-                            child: Center(
-                              child: Text(
-                                l10n.khumsNoMoneySources,
-                                style: AppTextStyles.body3.copyWith(
-                                  color: context.secondaryText,
-                                ),
-                              ),
+                            child: AppEmptyState(
+                              scene: EmptyVectorScene.khums,
+                              compact: true,
+                              title: l10n.khumsNoMoneySources,
+                              actionLabel: l10n.khumsAddMoney,
+                              onAction: () =>
+                                  _showAddSourceModal(context, year.id),
                             ),
                           );
                         }
@@ -447,8 +446,10 @@ class _KhumsDashboardScreenState extends ConsumerState<KhumsDashboardScreen> {
                           }).toList(),
                         );
                       },
-                      loading: () => const Center(
-                        child: CircularProgressIndicator(),
+                      loading: () => const AppShimmerTileList(
+                        itemCount: 2,
+                        compact: true,
+                        padding: EdgeInsets.zero,
                       ),
                       error: (e, st) => Text('Error: $e'),
                     );
@@ -821,7 +822,25 @@ class _KhumsDashboardScreenState extends ConsumerState<KhumsDashboardScreen> {
                       ],
                     );
                   },
-                  loading: () => const SizedBox.shrink(),
+                  loading: () => const AppShimmer(
+                    child: Column(
+                      children: [
+                        ShimmerBone(
+                          width: double.infinity,
+                          height: 6,
+                          radius: AppRadius.radiusFull,
+                        ),
+                        Gap(AppSpacing.spacing8),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            ShimmerBone(width: 96, height: 12),
+                            ShimmerBone(width: 78, height: 12),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                   error: (e, st) => const SizedBox.shrink(),
                 ),
 
@@ -860,8 +879,10 @@ class _KhumsDashboardScreenState extends ConsumerState<KhumsDashboardScreen> {
           ),
         );
       },
-      loading: () => const CustomScaffold(
-        body: Center(child: CircularProgressIndicator()),
+      loading: () => CustomScaffold(
+        title: l10n.khumsOverviewAndPayment,
+        showBackButton: true,
+        body: const AppShimmerDetailScreen(),
       ),
       error: (e, st) => CustomScaffold(
         body: Center(child: Text('Error: $e')),

@@ -7,6 +7,8 @@ import 'package:pockaw/core/components/bottom_sheets/alert_bottom_sheet.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
 import 'package:pockaw/core/components/buttons/primary_button.dart';
 import 'package:pockaw/core/components/dialogs/toast.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -97,16 +99,10 @@ class DebtDetailsScreen extends ConsumerWidget {
                     paymentsAsync.when(
                       data: (payments) {
                         if (payments.isEmpty) {
-                          return Center(
-                            child: Padding(
-                              padding: const EdgeInsets.all(AppSpacing.spacing20),
-                              child: Text(
-                                l10n.noPaymentsYet,
-                                style: AppTextStyles.body4.copyWith(
-                                  color: context.secondaryText,
-                                ),
-                              ),
-                            ),
+                          return AppEmptyState(
+                            scene: EmptyVectorScene.debts,
+                            compact: true,
+                            title: l10n.noPaymentsYet,
                           );
                         }
 
@@ -130,8 +126,10 @@ class DebtDetailsScreen extends ConsumerWidget {
                               const Gap(AppSpacing.spacing8),
                         );
                       },
-                      loading: () => const Center(
-                        child: CircularProgressIndicator(),
+                      loading: () => const AppShimmerTileList(
+                        itemCount: 3,
+                        compact: true,
+                        padding: EdgeInsets.zero,
                       ),
                       error: (err, stack) =>
                           Center(child: Text('Error: $err')),
@@ -155,7 +153,7 @@ class DebtDetailsScreen extends ConsumerWidget {
       loading: () => CustomScaffold(
         title: l10n.debts,
         showBackButton: true,
-        body: const Center(child: CircularProgressIndicator()),
+        body: const AppShimmerDetailScreen(),
       ),
       error: (err, stack) => CustomScaffold(
         title: l10n.debts,

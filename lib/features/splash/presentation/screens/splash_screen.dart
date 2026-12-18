@@ -13,8 +13,6 @@ import 'package:pockaw/core/router/app_router.dart';
 import 'package:pockaw/core/router/routes.dart';
 import 'package:pockaw/core/services/device_info/device_info.dart';
 import 'package:pockaw/core/services/package_info/package_info_provider.dart';
-import 'package:pockaw/core/services/widget_service/widget_service.dart';
-import 'package:pockaw/core/services/widget_service/widget_sync_provider.dart';
 import 'package:pockaw/core/utils/logger.dart';
 import 'package:pockaw/features/authentication/presentation/riverpod/auth_provider.dart';
 import 'package:pockaw/features/user_activity/data/enum/user_activity_action.dart';
@@ -23,17 +21,37 @@ import 'package:pockaw/features/user_activity/riverpod/user_activity_provider.da
 class SplashScreen extends HookConsumerWidget {
   const SplashScreen({super.key});
 
+  static const String _assetPath = 'assets/lottie/money_bag_splash.json';
+  static LottieComposition? _preloadedComposition;
+
+  /// Preloads the lightweight vector JSON before `runApp` (~5ms) so Frame 1
+  /// renders the animated Splash immediately with zero blank asset-load delay.
+  static Future<void> preloadComposition() async {
+    if (_preloadedComposition != null) return;
+    try {
+      _preloadedComposition = await AssetLottie(_assetPath).load();
+    } catch (e) {
+      debugPrint('Failed to preload splash Lottie composition: $e');
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final preloaded = _preloadedComposition;
+    final reduceMotion =
+        MediaQuery.maybeDisableAnimationsOf(context) ?? false;
 
     final controller = useAnimationController(
-      duration: const Duration(milliseconds: 3500),
+      duration: reduceMotion
+          ? const Duration(milliseconds: 900)
+          : (preloaded?.duration ?? const Duration(milliseconds: 3500)),
     );
     final animationDone = useMemoized(() => Completer<void>());
 
     useEffect(() {
       var navigated = false;
+      Timer? warmupTimer;
 
       void statusListener(AnimationStatus status) {
         if (status == AnimationStatus.completed &&
@@ -44,42 +62,44 @@ class SplashScreen extends HookConsumerWidget {
 
       controller.addStatusListener(statusListener);
 
+      // Start playing immediately on Frame 1 when preloaded!
+      if (preloaded != null) {
+        controller.forward(from: 0);
+      }
+
       Future<void> initializeAndNavigate() async {
         final auth = ref.read(authStateProvider.notifier);
         final userFuture = auth.getSession();
 
-        unawaited(
-          Future.microtask(() async {
-            try {
-              ref.read(databaseProvider);
-              ref.read(deviceInfoUtilProvider);
+        // Defer SQLite & service warm-up by 450ms so the opening Lottie frames
+        // animate immediately at full frame rate without main-thread contention.
+        warmupTimer = Timer(const Duration(milliseconds: 450), () async {
+          try {
+            ref.read(databaseProvider);
+            ref.read(deviceInfoUtilProvider);
 
-              final packageInfoService = ref.read(packageInfoServiceProvider);
-              await packageInfoService.init();
+            final packageInfoService = ref.read(packageInfoServiceProvider);
+            await packageInfoService.init();
 
-              final user = await userFuture;
-              final userActivityService = ref.read(userActivityServiceProvider);
+            final user = await userFuture;
+            final userActivityService = ref.read(userActivityServiceProvider);
+            await userActivityService.logActivity(
+              action: UserActivityAction.appLaunched,
+            );
+            if (user != null) {
               await userActivityService.logActivity(
-                action: UserActivityAction.appLaunched,
+                action: UserActivityAction.signInWithSession,
               );
-              if (user != null) {
-                await userActivityService.logActivity(
-                  action: UserActivityAction.signInWithSession,
-                );
-              }
-
-              await WidgetService.initialize();
-              ref.read(widgetSyncProvider).syncWidgetData();
-
-              if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
-                final file = await Log.getLogFile();
-                file?.delete();
-              }
-            } catch (e) {
-              debugPrint('Splash background warm-up error: $e');
             }
-          }),
-        );
+
+            if (!kIsWeb && (Platform.isAndroid || Platform.isIOS)) {
+              final file = await Log.getLogFile();
+              file?.delete();
+            }
+          } catch (e) {
+            debugPrint('Splash background warm-up error: $e');
+          }
+        });
 
         final user = await userFuture;
 
@@ -103,6 +123,7 @@ class SplashScreen extends HookConsumerWidget {
 
       return () {
         navigated = true;
+        warmupTimer?.cancel();
         controller.removeStatusListener(statusListener);
       };
     }, const []);
@@ -129,38 +150,45 @@ class SplashScreen extends HookConsumerWidget {
             child: SizedBox(
               width: 240,
               height: 240,
-              child: Lottie.asset(
-                'assets/lottie/money_bag_splash.json',
-                controller: controller,
-                fit: BoxFit.contain,
-                frameRate: FrameRate.max,
-                filterQuality: FilterQuality.high,
-                onLoaded: (composition) {
-                  final reduceMotion =
-                      MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-                  controller.duration = reduceMotion
-                      ? const Duration(milliseconds: 900)
-                      : composition.duration;
-                  controller.forward(from: 0);
-                },
-                errorBuilder: (context, error, stackTrace) {
-                  if (!animationDone.isCompleted) {
-                    Future<void>.delayed(
-                      const Duration(milliseconds: 1200),
-                      () {
-                        if (!animationDone.isCompleted) {
-                          animationDone.complete();
-                        }
+              child: preloaded != null
+                  ? Lottie(
+                      composition: preloaded,
+                      controller: controller,
+                      fit: BoxFit.contain,
+                      frameRate: FrameRate.max,
+                      filterQuality: FilterQuality.high,
+                    )
+                  : Lottie.asset(
+                      _assetPath,
+                      controller: controller,
+                      fit: BoxFit.contain,
+                      frameRate: FrameRate.max,
+                      filterQuality: FilterQuality.high,
+                      onLoaded: (composition) {
+                        _preloadedComposition = composition;
+                        controller.duration = reduceMotion
+                            ? const Duration(milliseconds: 900)
+                            : composition.duration;
+                        controller.forward(from: 0);
                       },
-                    );
-                  }
-                  return Image.asset(
-                    'assets/icon/app-icon.png',
-                    width: 140,
-                    height: 140,
-                  );
-                },
-              ),
+                      errorBuilder: (context, error, stackTrace) {
+                        if (!animationDone.isCompleted) {
+                          Future<void>.delayed(
+                            const Duration(milliseconds: 1200),
+                            () {
+                              if (!animationDone.isCompleted) {
+                                animationDone.complete();
+                              }
+                            },
+                          );
+                        }
+                        return Image.asset(
+                          'assets/icon/app-icon.png',
+                          width: 140,
+                          height: 140,
+                        );
+                      },
+                    ),
             ),
           ),
         ),
