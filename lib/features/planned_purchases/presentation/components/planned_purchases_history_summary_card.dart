@@ -21,6 +21,10 @@ class PlannedPurchasesHistorySummaryCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final rawCurrency = items.isNotEmpty ? items.first.currency : 'IQD';
+    final currencyDisplay =
+        (rawCurrency == 'IQD' && isArabic) ? 'د.ع' : rawCurrency;
 
     final double totalPaid = items.fold(
       0.0,
@@ -61,7 +65,7 @@ class PlannedPurchasesHistorySummaryCard extends ConsumerWidget {
                   ),
                   const Gap(AppSpacing.spacing4),
                   Text(
-                    '${totalPaid.toPriceFormat()} IQD',
+                    '${totalPaid.toPriceFormat()} $currencyDisplay',
                     style: AppTextStyles.heading5.copyWith(
                       fontWeight: FontWeight.bold,
                       color: AppColors.primary,
@@ -85,7 +89,8 @@ class PlannedPurchasesHistorySummaryCard extends ConsumerWidget {
           ),
           const Gap(AppSpacing.spacing12),
           Divider(
-            color: context.secondaryBorderLighter,
+            color: context.breakLineColor,
+            thickness: 0.6,
             height: 1,
           ),
           const Gap(AppSpacing.spacing12),
@@ -114,14 +119,16 @@ class PlannedPurchasesHistorySummaryCard extends ConsumerWidget {
                 Row(
                   children: [
                     Text(
-                      isSaved ? 'وفرت: ' : 'فارق التقدير: ',
+                      isSaved
+                          ? (isArabic ? 'وفرت: ' : 'Saved: ')
+                          : (isArabic ? 'فارق التقدير: ' : 'Over estimate: '),
                       style: AppTextStyles.body4.copyWith(
                         color: context.secondaryText,
                         fontSize: 11,
                       ),
                     ),
                     Text(
-                      '${difference.abs().toPriceFormat()} IQD',
+                      '${difference.abs().toPriceFormat()} $currencyDisplay',
                       style: AppTextStyles.body4.copyWith(
                         fontWeight: FontWeight.bold,
                         color: isSaved ? const Color(0xFF4CAF50) : const Color(0xFFD32F2F),

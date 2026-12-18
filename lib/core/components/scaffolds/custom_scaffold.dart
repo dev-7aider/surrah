@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -52,34 +53,54 @@ class CustomScaffold extends StatelessWidget {
             systemNavigationBarIconBrightness: Brightness.light,
           ),
           backgroundColor: context.colors.surface,
-          titleSpacing: showBackButton ? 0 : AppSpacing.spacing20,
+          titleSpacing: showBackButton ? AppSpacing.spacing8 : AppSpacing.spacing20,
           toolbarHeight: 60,
           elevation: 0,
           automaticallyImplyLeading: false,
           scrolledUnderElevation: 0,
+          leadingWidth: 52,
           leading: !showBackButton
               ? null
               : Padding(
-                  padding: const EdgeInsets.only(left: 6),
-                  child: CustomIconButton(
-                    context,
-                    onPressed: () {
-                      if (context.canPop()) {
-                        context.pop();
-                      } else {
-                        context.go(Routes.main);
-                      }
-                    },
-                    icon: Directionality.of(context) == TextDirection.rtl
-                        ? HugeIcons.strokeRoundedArrowRight01
-                        : HugeIcons.strokeRoundedArrowLeft01,
-                    themeMode: context.themeMode,
+                  padding: const EdgeInsetsDirectional.only(
+                    start: AppSpacing.spacing16,
+                  ),
+                  child: Center(
+                    child: CustomIconButton(
+                      context,
+                      tooltip:
+                          MaterialLocalizations.of(context).backButtonTooltip,
+                      onPressed: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go(Routes.main);
+                        }
+                      },
+                      icon: Directionality.of(context) == TextDirection.rtl
+                          ? HugeIcons.strokeRoundedArrowRight01
+                          : HugeIcons.strokeRoundedArrowLeft01,
+                      themeMode: context.themeMode,
+                    ),
                   ),
                 ),
           title: title.isEmpty
               ? null
               : Text(title, style: AppTextStyles.heading6),
-          actions: [...?actions, const Gap(AppSpacing.spacing16)],
+          actions: (actions == null || actions!.isEmpty)
+              ? null
+              : [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: AppSpacing.spacing16,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      spacing: 6,
+                      children: actions!.where((w) => w is! Gap).toList(),
+                    ),
+                  ),
+                ],
           //  bottom: !showBalance ? null : BalanceStatusBar(),
         ),
         body: body,

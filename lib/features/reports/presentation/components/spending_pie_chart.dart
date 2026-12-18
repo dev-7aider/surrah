@@ -19,7 +19,10 @@ class SpendingPieChart extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
 
     if (isLoading) {
-      return LoadingIndicator();
+      return const Padding(
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
+        child: AppShimmerChart(isCircular: true, height: 400),
+      );
     }
 
     List<PieChartSectionData> showingSections() {
@@ -86,7 +89,11 @@ class SpendingPieChart extends ConsumerWidget {
       height: 400,
       margin: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
       chart: expenseData.isEmpty
-          ? ChartContainer.errorText(l10n.noTransactionToDisplay)
+          ? AppEmptyState(
+              scene: EmptyVectorScene.reports,
+              compact: true,
+              title: l10n.noTransactionToDisplay,
+            )
           : Column(
               children: [
                 Expanded(

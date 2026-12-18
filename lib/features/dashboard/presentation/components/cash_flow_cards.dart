@@ -111,15 +111,6 @@ class ShimmerTransactionCardPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // You can use a shimmer effect package or a simple container
-    return Container(
-      height: 150, // Adjust to match TransactionCard's approximate height
-      padding: const EdgeInsets.all(AppSpacing.spacing16),
-      decoration: BoxDecoration(
-        color: context.purpleBackground,
-        borderRadius: BorderRadius.circular(AppRadius.radius16),
-      ),
-      child: const Center(child: CircularProgressIndicator.adaptive()),
-    );
+    return const AppShimmerStatCard();
   }
 }

@@ -4,18 +4,22 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:pockaw/core/components/bottom_sheets/alert_bottom_sheet.dart';
 import 'package:pockaw/core/components/dialogs/toast.dart';
+import 'package:pockaw/core/constants/app_text_styles.dart';
 import 'package:pockaw/core/database/daos/user_dao.dart';
 import 'package:pockaw/core/database/database_provider.dart';
+import 'package:pockaw/core/extensions/date_time_extension.dart';
+import 'package:pockaw/core/extensions/popup_extension.dart';
 import 'package:pockaw/core/router/routes.dart';
-// import 'package:pockaw/core/services/connectivity_service/connectivity_service.dart';
-// import 'package:pockaw/core/services/google/google_auth_service.dart';
+import 'package:pockaw/core/services/connectivity_service/connectivity_service.dart';
+import 'package:pockaw/core/services/google/google_auth_service.dart';
 import 'package:pockaw/core/services/keyboard_service/virtual_keyboard_service.dart';
 import 'package:pockaw/core/utils/locale_utils.dart';
 import 'package:pockaw/core/utils/logger.dart';
 import 'package:pockaw/features/authentication/data/repositories/user_repository.dart';
 import 'package:pockaw/features/authentication/data/models/user_model.dart';
-// import 'package:pockaw/features/backup_and_restore/presentation/riverpod/backup_controller.dart';
+import 'package:pockaw/features/backup_and_restore/presentation/riverpod/backup_controller.dart';
 import 'package:pockaw/features/currency_picker/presentation/riverpod/currency_picker_provider.dart';
 import 'package:pockaw/features/user_activity/data/enum/user_activity_action.dart';
 import 'package:pockaw/features/user_activity/riverpod/user_activity_provider.dart';
@@ -56,53 +60,100 @@ class AuthNotifier extends Notifier<UserModel> {
     await _setSession();
   }
 
-/*
   Future<void> signInWithGoogle({
     required BuildContext context,
   }) async {
     KeyboardService.closeKeyboard();
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
 
-    // exit if no connection available
     final connectionStatus = ref.read(connectionStatusProvider);
     if (connectionStatus.value == ConnectionStatus.offline) {
       Toast.show(
-        'No internet connection. Please check your connection and try again.',
+        isAr
+            ? 'لا يوجد اتصال بالإنترنت. تحقق من الشبكة وحاول مجدداً.'
+            : 'No internet connection. Please check your connection and try again.',
         type: ToastificationType.error,
       );
       return;
     }
 
-    ref
-        .read(googleAuthProvider.notifier)
-        .signIn(
-          onSuccess: (account) async {
-            if (account != null && context.mounted) {
-              Log.d('proceed', label: 'google signin');
+    await ref.read(googleAuthProvider.notifier).signIn(
+      onSuccess: (account) async {
+        if (!context.mounted) return;
+        Log.d('Google Sign-In succeeded: ${account.email}', label: 'GoogleAuth');
 
-              await signInOrRegister(
-                context: context,
-                username: account.displayName ?? 'User',
-                email: account.email,
-                profilePicture: account.photoUrl,
-              );
+        final displayName = (account.displayName != null &&
+                account.displayName!.trim().isNotEmpty)
+            ? account.displayName!.trim()
+            : account.email.split('@').first;
 
-              await ref
-                  .read(backupControllerProvider.notifier)
-                  .restoreLastBackupFromDrive();
-            }
-          },
-          onError: () {
-            if (context.mounted) {
-              Log.d('error', label: 'google signin');
-              Toast.show(
-                'Google Sign-In is not supported on this platform.',
-                type: ToastificationType.error,
-              );
-            }
-          },
+        // Check if this Google account already has a cloud backup on Google Drive
+        final backupNotifier = ref.read(backupControllerProvider.notifier);
+        final cloudBackups = await backupNotifier.fetchDriveBackups(
+          isArabic: isAr,
+          silent: true,
         );
+
+        if (cloudBackups.isNotEmpty && context.mounted) {
+          final latest = cloudBackups.first;
+          final dateLabel = latest.modifiedTime != null
+              ? latest.modifiedTime!.toLocal().toDayMonthYearTime12Hour()
+              : (isAr ? 'نسخة سابقة' : 'Previous backup');
+
+          bool choseRestore = false;
+          await context.openBottomSheet<void>(
+            isScrollControlled: false,
+            child: AlertBottomSheet(
+              context: context,
+              title: isAr
+                  ? 'تم العثور على نسخة احتياطية'
+                  : 'Cloud Backup Found',
+              confirmText: isAr ? 'استعادة بياناتي' : 'Restore Data',
+              cancelText: isAr ? 'البدء من جديد' : 'Start Fresh',
+              content: Text(
+                isAr
+                    ? 'وجدنا نسخة احتياطية محفوظة في حسابك (${account.email}) بتاريخ $dateLabel (${latest.formattedSize}).\n\nهل تريد استعادة كافة بياناتك ومحافظك واشتراكاتك الآن؟'
+                    : 'We found a backup on your Google Drive (${account.email}) from $dateLabel (${latest.formattedSize}).\n\nWould you like to restore all your data now?',
+                style: AppTextStyles.body3,
+                textAlign: TextAlign.center,
+              ),
+              onConfirm: () {
+                choseRestore = true;
+                context.pop();
+              },
+            ),
+          );
+
+          if (choseRestore && context.mounted) {
+            final restored = await backupNotifier.restoreFromDrive(
+              latest.id,
+              isArabic: isAr,
+            );
+            if (restored && context.mounted) {
+              context.replace(Routes.main);
+              return;
+            }
+          }
+        }
+
+        if (!context.mounted) return;
+        await signInOrRegister(
+          context: context,
+          username: displayName,
+          email: account.email,
+          profilePicture: account.photoUrl,
+        );
+      },
+      onError: (err) {
+        if (context.mounted) {
+          Toast.show(
+            err.localizedMessage(isArabic: isAr),
+            type: ToastificationType.error,
+          );
+        }
+      },
+    );
   }
-*/
 
   Future<void> startJourney({
     required BuildContext context,
@@ -139,8 +190,11 @@ class AuthNotifier extends Notifier<UserModel> {
       // Validate username
       if (username.trim().isEmpty) {
         if (context.mounted) {
+          final isAr = Localizations.localeOf(context).languageCode == 'ar';
           Toast.show(
-            'Please enter a name.',
+            isAr
+                ? 'يرجى إدخال اسمك للمتابعة.'
+                : 'Please enter your name to continue.',
             type: ToastificationType.error,
           );
         }
@@ -223,14 +277,14 @@ class AuthNotifier extends Notifier<UserModel> {
           prefs.getBool('has_seen_widget_prompt') ?? false;
 
       if (!hasSeenWidgetPrompt && context.mounted) {
-        AddWidgetPromptBottomSheet.show(
-          context,
-          onProceed: () {
-            if (context.mounted) {
-              context.replace(Routes.main);
-            }
-          },
-        );
+        // Persist immediately so barrier-tap, swipe-down, or back key never traps the user in a loop
+        await prefs.setBool('has_seen_widget_prompt', true);
+        if (context.mounted) {
+          await AddWidgetPromptBottomSheet.show(context);
+        }
+        if (context.mounted) {
+          context.replace(Routes.main);
+        }
         return;
       }
 
@@ -350,8 +404,7 @@ class AuthNotifier extends Notifier<UserModel> {
     // reset all providers
     ref.read(activeWalletProvider.notifier).reset();
 
-//    final googleAccount = ref.read(googleAuthProvider.notifier);
-//    googleAccount.signOut();
+    await ref.read(googleAuthProvider.notifier).signOut();
 
     state = UserRepository.dummy;
   }

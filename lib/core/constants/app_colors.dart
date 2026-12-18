@@ -163,11 +163,11 @@ extension ColorExtensions on BuildContext {
 
   Color get secondaryBorder => themeMode == ThemeMode.dark
       ? AppColors.secondaryAlpha10
-      : AppColors.secondary200;
+      : AppColors.secondary100;
 
   Color get secondaryBorderLighter => themeMode == ThemeMode.dark
-      ? AppColors.secondaryAlpha10
-      : AppColors.neutralAlpha10;
+      ? const Color(0x16FFFFFF)
+      : const Color(0x13545454);
 
   Color get incomeBackground => AppColors.primaryAlpha10;
 
@@ -214,15 +214,15 @@ extension ColorExtensions on BuildContext {
       : AppColors.purple100;
 
   Color get purpleButtonBorder => themeMode == ThemeMode.dark
-      ? AppColors.neutralAlpha25
-      : AppColors.purple200;
+      ? const Color(0x22FFFFFF)
+      : const Color(0x24731FE0);
 
   Color get purpleBorder =>
       themeMode == ThemeMode.dark ? AppColors.purpleAlpha50 : AppColors.purple;
 
   Color get purpleBorderLighter => themeMode == ThemeMode.dark
-      ? AppColors.neutralAlpha25
-      : AppColors.purpleAlpha10;
+      ? const Color(0x18FFFFFF)
+      : const Color(0x14731FE0);
 
   Color get purpleProgressBackground => themeMode == ThemeMode.dark
       ? AppColors.purpleAlpha25
@@ -280,8 +280,13 @@ extension ColorExtensions on BuildContext {
   Color get placeholderButtonForeground =>
       themeMode == ThemeMode.dark ? AppColors.neutral600 : AppColors.neutral400;
 
-  Color get breakLineColor =>
-      themeMode == ThemeMode.dark ? AppColors.neutral700 : AppColors.neutral100;
+  Color get breakLineColor => themeMode == ThemeMode.dark
+      ? const Color(0x14FFFFFF)
+      : const Color(0x11545454);
+
+  Color get inputBorderColor => themeMode == ThemeMode.dark
+      ? const Color(0x24FFFFFF)
+      : const Color(0x24545454);
 
   Color get bottomSheetBackground =>
       themeMode == ThemeMode.dark ? AppColors.neutral950 : AppColors.neutral50;

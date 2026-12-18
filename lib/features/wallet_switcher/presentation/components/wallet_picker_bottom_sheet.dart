@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/bottom_sheets/custom_bottom_sheet.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
@@ -26,6 +27,7 @@ class WalletPickerBottomSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final allWalletsAsync = ref.watch(allWalletsStreamProvider);
     final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return CustomBottomSheet(
       title: title ?? l10n.selectAccount,
@@ -47,12 +49,15 @@ class WalletPickerBottomSheet extends ConsumerWidget {
             itemBuilder: (context, index) {
               final wallet = wallets[index];
               final bool isSelected = selectedWallet?.id == wallet.id;
+              final rawSymbol = wallet.currencyByIsoCode(ref).symbol;
+              final currencyDisplay =
+                  (rawSymbol == 'IQD' && isArabic) ? 'د.ع' : rawSymbol;
 
               return ListTile(
                 title: Text(
                   wallet.name,
                   style: AppTextStyles.body2.bold.copyWith(
-                    color: context.secondaryText,
+                    color: context.colors.onSurface,
                   ),
                 ),
                 dense: true,
@@ -64,8 +69,10 @@ class WalletPickerBottomSheet extends ConsumerWidget {
                   horizontal: AppSpacing.spacing16,
                 ),
                 subtitle: Text(
-                  '${wallet.currencyByIsoCode(ref).symbol} ${wallet.balance.toPriceFormat()}',
-                  style: AppTextStyles.body3,
+                  '${wallet.balance.toPriceFormat()} $currencyDisplay',
+                  style: AppTextStyles.body3.copyWith(
+                    color: context.secondaryText,
+                  ),
                 ),
                 trailing: HugeIcon(
                   icon: isSelected
@@ -78,10 +85,15 @@ class WalletPickerBottomSheet extends ConsumerWidget {
                 },
               );
             },
-            separatorBuilder: (context, index) => const Divider(height: 1),
+            separatorBuilder: (context, index) =>
+                const SizedBox(height: AppSpacing.spacing8),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppShimmerTileList(
+          itemCount: 3,
+          compact: true,
+          padding: EdgeInsets.only(bottom: AppSpacing.spacing16),
+        ),
         error: (error, stack) => Center(child: Text('Error: $error')),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/progress_indicators/progress_bar.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -107,8 +108,8 @@ class BudgetSummaryCard extends ConsumerWidget {
         );
       },
       loading: () => const Padding(
-        padding: EdgeInsets.all(AppSpacing.spacing20),
-        child: Center(child: CircularProgressIndicator()),
+        padding: EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
+        child: AppShimmerBalanceCard(),
       ),
       error: (err, stack) => Padding(
         padding: const EdgeInsets.all(AppSpacing.spacing20),

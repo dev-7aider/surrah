@@ -14,55 +14,82 @@ import 'package:pockaw/l10n/app_localizations.dart';
 
 class CreateFirstWalletField extends HookConsumerWidget {
   const CreateFirstWalletField({super.key});
+
+  String _localizedWalletName(WalletModel? wallet, bool isArabic, String fallback) {
+    if (wallet == null) return fallback;
+    if (!isArabic && wallet.name == 'محفظتي الرئيسية') return 'Main Wallet';
+    if (isArabic && (wallet.name == 'Main Wallet' || wallet.name == 'My Wallet')) {
+      return 'محفظتي الرئيسية';
+    }
+    return wallet.name;
+  }
+
+  String _localizedCurrencySymbol(WalletModel wallet, WidgetRef ref, bool isArabic) {
+    final raw = wallet.currencyByIsoCode(ref).symbol;
+    if (!isArabic && raw == 'د.ع') return wallet.currency;
+    return raw;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final wallet = ref.watch(activeWalletProvider).asData?.value;
-    final initialText = wallet != null
-        ? '${wallet.currencyByIsoCode(ref).symbol} ${wallet.balance.toPriceFormat()}'
+
+    final formattedValue = wallet != null
+        ? '${_localizedCurrencySymbol(wallet, ref, isArabic)} ${wallet.balance.toPriceFormat()}'
         : l10n.setupWallet;
 
-    final textController = useTextEditingController(text: initialText);
+    final textController = useTextEditingController(text: formattedValue);
 
     useEffect(() {
-      final newText = wallet != null
-          ? '${wallet.currencyByIsoCode(ref).symbol} ${wallet.balance.toPriceFormat()}'
-          : l10n.setupWallet;
-      if (textController.text != newText) {
-        textController.text = newText;
+      if (textController.text != formattedValue) {
+        textController.text = formattedValue;
       }
       return null;
-    }, [wallet, l10n]);
+    }, [formattedValue]);
+
+    final displayName = _localizedWalletName(wallet, isArabic, l10n.account);
 
     return CustomTextField(
       context: context,
       controller: textController,
-      label: wallet?.name ?? l10n.account,
+      label: displayName,
       hint: wallet != null ? '' : l10n.tapToSetupFirstWallet,
       prefixIcon: HugeIcons.strokeRoundedWallet01,
-      suffixIcon: HugeIcons.strokeRoundedAdd01,
+      suffixIcon: HugeIcons.strokeRoundedEdit02,
       readOnly: true,
-      onTap: () {
+      onTap: () async {
+        var defaultCurrencies = ref.read(currenciesStaticProvider);
+        if (defaultCurrencies.isEmpty) {
+          defaultCurrencies = await ref.read(currenciesProvider.future);
+          ref
+              .read(currenciesStaticProvider.notifier)
+              .setCurrencies(defaultCurrencies);
+        }
+
+        if (!context.mounted) return;
+
         if (wallet == null) {
           context.openBottomSheet(
-            child: WalletFormBottomSheet(
+            child: const WalletFormBottomSheet(
               wallet: null,
               showDeleteButton: false,
             ),
           );
         } else {
-          final defaultCurrencies = ref.read(currenciesStaticProvider);
-
           final selectedCurrency = defaultCurrencies.firstWhere(
             (currency) => currency.isoCode == wallet.currency,
-            orElse: () => CurrencyLocalDataSource.dummy,
+            orElse: () => defaultCurrencies.isNotEmpty
+                ? defaultCurrencies.first
+                : CurrencyLocalDataSource.dummy,
           );
 
           ref.read(currencyProvider.notifier).setCurrency(selectedCurrency);
 
           context.openBottomSheet(
             child: WalletFormBottomSheet(
-              wallet: wallet,
+              wallet: wallet.copyWith(name: displayName),
               showDeleteButton: false,
             ),
           );

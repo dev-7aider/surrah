@@ -16,9 +16,10 @@ class CategoryIconInitialPicker extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final controller = useTextEditingController(text: '');
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
 
     return CustomBottomSheet(
-      title: 'Select Initial',
+      title: isAr ? 'اختر حرف الاختصار' : 'Select Initial',
       child: Column(
         spacing: AppSpacing.spacing20,
         children: [
@@ -45,7 +46,7 @@ class CategoryIconInitialPicker extends HookConsumerWidget {
             ),
           ),
           PrimaryButton(
-            label: 'Confirm',
+            label: isAr ? 'تأكيد' : 'Confirm',
             onPressed: () => context.pop(controller.text),
           ),
         ],

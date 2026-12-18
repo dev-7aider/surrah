@@ -31,7 +31,10 @@ class ChartContainer extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.secondaryBackground,
         borderRadius: BorderRadius.circular(AppRadius.radius12),
-        border: Border.all(color: context.secondaryBorderLighter),
+        border: Border.all(
+          color: context.secondaryBorderLighter,
+          width: 0.8,
+        ),
       ),
       child: Column(
         spacing: AppSpacing.spacing4,
@@ -48,7 +51,7 @@ class ChartContainer extends StatelessWidget {
               color: context.cardSubtitleText,
             ),
           ),
-          Divider(color: context.secondaryBorderLighter),
+          Divider(color: context.breakLineColor, thickness: 0.6),
           Gap(AppSpacing.spacing8),
           Expanded(child: chart),
         ],

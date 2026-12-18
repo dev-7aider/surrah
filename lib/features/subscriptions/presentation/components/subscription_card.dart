@@ -64,8 +64,8 @@ class SubscriptionCard extends ConsumerWidget {
             width:
                 (subscription.isExpired || subscription.isExpiringSoon) &&
                         subscription.isActive
-                    ? 1.3
-                    : 1,
+                    ? 1.1
+                    : 0.8,
           ),
         ),
         child: Column(
@@ -173,7 +173,8 @@ class SubscriptionCard extends ConsumerWidget {
                 color: context.colors.surface.withValues(alpha: 0.55),
                 borderRadius: BorderRadius.circular(AppRadius.radius8),
                 border: Border.all(
-                  color: context.secondaryBorderLighter.withValues(alpha: 0.7),
+                  color: context.breakLineColor,
+                  width: 0.7,
                 ),
               ),
               child: Row(
@@ -201,12 +202,12 @@ class SubscriptionCard extends ConsumerWidget {
                     ),
                   ),
                   Container(
-                    width: 1,
+                    width: 0.6,
                     height: 14,
                     margin: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.spacing8,
                     ),
-                    color: context.secondaryBorderLighter,
+                    color: context.breakLineColor,
                   ),
                   Expanded(
                     child: Row(

@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
@@ -21,6 +23,8 @@ import 'package:pockaw/core/extensions/screen_utils_extensions.dart';
 import 'package:pockaw/core/extensions/text_style_extensions.dart';
 import 'package:pockaw/core/router/routes.dart';
 import 'package:pockaw/core/services/connectivity_service/connectivity_service.dart';
+import 'package:pockaw/core/services/google/google_auth_service.dart';
+import 'package:pockaw/core/services/google/google_drive_service.dart';
 import 'package:pockaw/features/authentication/presentation/riverpod/auth_provider.dart';
 import 'package:pockaw/features/backup_and_restore/presentation/components/backup_dialog.dart';
 import 'package:pockaw/features/backup_and_restore/presentation/riverpod/backup_controller.dart';
@@ -42,17 +46,38 @@ class BackupRestoreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     return CustomScaffold(
       title: l10n.backupAndRestore,
       showBalance: false,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.spacing16,
+          AppSpacing.spacing8,
+          AppSpacing.spacing16,
+          AppSpacing.spacing32,
+        ),
         child: Column(
-          spacing: AppSpacing.spacing8,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: AppSpacing.spacing12,
           children: [
-            LocalBackupSection(),
-            Divider(color: context.breakLineColor),
-            DriveBackupSection(),
+            Text(
+              isAr
+                  ? 'النسخ الاحتياطي السحابي (Google Drive)'
+                  : 'Cloud Backup (Google Drive)',
+              style: AppTextStyles.body3.bold,
+            ),
+            const DriveBackupSection(),
+            const Gap(AppSpacing.spacing4),
+            Divider(color: context.breakLineColor, thickness: 0.6),
+            const Gap(AppSpacing.spacing4),
+            Text(
+              isAr
+                  ? 'النسخ الاحتياطي المحلي (على الهاتف)'
+                  : 'Local Backup (On Device)',
+              style: AppTextStyles.body3.bold,
+            ),
+            const LocalBackupSection(),
           ],
         ),
       ),

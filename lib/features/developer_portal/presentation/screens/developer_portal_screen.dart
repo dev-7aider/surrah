@@ -5,7 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/bottom_sheets/alert_bottom_sheet.dart';
 import 'package:pockaw/core/components/buttons/menu_tile_button.dart';
-import 'package:pockaw/core/components/loading_indicators/loading_indicator.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
@@ -23,7 +23,14 @@ class DeveloperPortalScreen extends HookConsumerWidget {
     return CustomScaffold(
       title: l10n.developerPortal,
       body: isLoading.value
-          ? const Center(child: LoadingIndicator())
+          ? const AppShimmerTileList(
+              itemCount: 3,
+              shrinkWrap: false,
+              padding: EdgeInsets.symmetric(
+                horizontal: AppSpacing.spacing16,
+                vertical: AppSpacing.spacing20,
+              ),
+            )
           : SingleChildScrollView(
               padding: EdgeInsets.symmetric(
                 horizontal: AppSpacing.spacing16,

@@ -7,7 +7,8 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
 import 'package:pockaw/core/components/charts/chart_container.dart';
-import 'package:pockaw/core/components/loading_indicators/loading_indicator.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -71,9 +72,15 @@ class BasicMonthlyReportScreen extends HookConsumerWidget {
             isLoading: transactionsAsync.isLoading,
           ),
           Gap(AppSpacing.spacing20),
-          WeeklyIncomeExpenseChart(
-            transactions: transactionsAsync.value ?? [],
-          ),
+          if (transactionsAsync.isLoading)
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
+              child: AppShimmerChart(height: 300),
+            )
+          else
+            WeeklyIncomeExpenseChart(
+              transactions: transactionsAsync.value ?? [],
+            ),
         ],
       ),
     );

@@ -780,7 +780,8 @@ class SubscriptionFormScreen extends HookConsumerWidget {
                         if (!isEditing) ...[
                           Divider(
                             height: 1,
-                            color: context.secondaryBorderLighter,
+                            thickness: 0.6,
+                            color: context.breakLineColor,
                           ),
                           SwitchListTile.adaptive(
                             contentPadding: const EdgeInsets.symmetric(

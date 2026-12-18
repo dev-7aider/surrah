@@ -73,7 +73,7 @@ class TransactionSummaryCard extends ConsumerWidget {
               ),
             ],
           ),
-          Divider(color: context.breakLineColor, thickness: 1, height: 9),
+          Divider(color: context.breakLineColor, thickness: 0.6, height: 9),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

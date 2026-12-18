@@ -136,4 +136,8 @@ extension TransactionUIExtensions on TransactionModel {
   String get formattedDate {
     return date.toRelativeDayFormatted();
   }
+
+  String localizedDate(BuildContext context) {
+    return date.toRelativeDayFormatted(context: context);
+  }
 }

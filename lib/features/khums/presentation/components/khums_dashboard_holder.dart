@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/dialogs/toast.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -181,8 +182,9 @@ class KhumsDashboardHolder extends ConsumerWidget {
                 ),
               );
             },
-            loading: () => const Center(
-              child: CircularProgressIndicator(),
+            loading: () => const Padding(
+              padding: EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
+              child: AppShimmerFeatureCard(),
             ),
             error: (e, st) => const SizedBox.shrink(),
           ),
@@ -449,8 +451,8 @@ class KhumsDashboardHolder extends ConsumerWidget {
         // Dashed / solid thin separator line
         Container(
           margin: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing8),
-          height: 1,
-          color: context.secondaryBorderLighter,
+          height: 0.6,
+          color: context.breakLineColor,
         ),
         // Left notch
         Positioned(

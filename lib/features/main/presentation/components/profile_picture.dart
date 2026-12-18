@@ -45,7 +45,7 @@ class ProfilePicture extends ConsumerWidget {
             ),
             errorWidget: (context, url, error) => errorPicture,
           )
-        : auth.hasLocalProfilePicture
+        : !auth.hasLocalProfilePicture
         ? errorPicture
         : CircleAvatar(
             radius: radius,

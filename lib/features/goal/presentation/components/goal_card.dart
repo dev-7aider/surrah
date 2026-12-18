@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/progress_indicators/progress_bar.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -168,38 +169,34 @@ class GoalCard extends ConsumerWidget {
   }
 
   Widget _buildLoadingStateForChecklistSection() {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
-          height: 20,
-          padding: const EdgeInsets.all(AppSpacing.spacing4),
-          decoration: ShapeDecoration(
-            color: AppColors.purpleAlpha10,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.radiusFull),
-            ),
+    return const AppShimmer(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ShimmerBone(
+            width: double.infinity,
+            height: 12,
+            radius: AppRadius.radiusFull,
           ),
-          child: LinearProgressIndicator(
-            value: null, // Indeterminate
-            backgroundColor: Colors.transparent,
-            valueColor: const AlwaysStoppedAnimation(AppColors.purple),
-            borderRadius: BorderRadius.circular(AppRadius.radiusFull),
+          Gap(AppSpacing.spacing12),
+          Row(
+            children: [
+              ShimmerBone(width: 18, height: 18, radius: AppRadius.radius4),
+              Gap(AppSpacing.spacing8),
+              ShimmerBone(width: 130, height: 12, radius: AppRadius.radius4),
+            ],
           ),
-        ),
-        const Gap(AppSpacing.spacing8),
-        const SizedBox(
-          height: 40, // Adjusted for potential two lines of text loading
-          child: Center(
-            child: SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
+          Gap(AppSpacing.spacing8),
+          Row(
+            children: [
+              ShimmerBone(width: 18, height: 18, radius: AppRadius.radius4),
+              Gap(AppSpacing.spacing8),
+              ShimmerBone(width: 96, height: 12, radius: AppRadius.radius4),
+            ],
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 

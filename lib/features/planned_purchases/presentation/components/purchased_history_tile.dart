@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -25,9 +25,12 @@ class PurchasedHistoryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final currencyDisplay =
+        (item.currency == 'IQD' && isArabic) ? 'د.ع' : item.currency;
     final dateStr = item.purchasedAt != null
         ? DateFormat('dd/MM/yyyy').format(item.purchasedAt!)
-        : 'Date';
+        : (isArabic ? 'غير محدد' : '—');
 
     return Container(
       margin: const EdgeInsets.only(bottom: AppSpacing.spacing8),
@@ -50,9 +53,9 @@ class PurchasedHistoryTile extends StatelessWidget {
               width: 22,
               height: 22,
               decoration: BoxDecoration(
-                color: Colors.grey.shade400.withAlpha(100),
+                color: Colors.grey.shade400.withAlpha(60),
                 borderRadius: BorderRadius.circular(AppRadius.radius4),
-                border: Border.all(color: Colors.grey.shade400, width: 1.5),
+                border: Border.all(color: Colors.grey.shade300, width: 1.0),
               ),
               child: Icon(
                 Icons.check,
@@ -93,7 +96,7 @@ class PurchasedHistoryTile extends StatelessWidget {
 
           // Price & Arrow
           Text(
-            (item.actualPrice ?? item.estimatedPrice).toPriceFormat(),
+            '${(item.actualPrice ?? item.estimatedPrice).toPriceFormat()} $currencyDisplay',
             style: AppTextStyles.numericHeading.copyWith(
               fontSize: 13,
               color: context.secondaryText,
@@ -101,7 +104,9 @@ class PurchasedHistoryTile extends StatelessWidget {
           ),
           const Gap(AppSpacing.spacing8),
           HugeIcon(
-            icon: HugeIcons.strokeRoundedArrowRight01,
+            icon: Directionality.of(context) == TextDirection.rtl
+                ? HugeIcons.strokeRoundedArrowLeft01
+                : HugeIcons.strokeRoundedArrowRight01,
             size: 16,
             color: context.secondaryText.withAlpha(150),
           ),

@@ -1,12 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
-import 'package:pockaw/core/components/buttons/primary_button.dart';
-import 'package:pockaw/core/constants/app_colors.dart';
-import 'package:pockaw/core/constants/app_radius.dart';
-import 'package:pockaw/core/constants/app_spacing.dart';
-import 'package:pockaw/core/constants/app_text_styles.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
 import 'package:pockaw/core/router/routes.dart';
 
 class NotificationEmptyState extends StatelessWidget {
@@ -21,93 +16,34 @@ class NotificationEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.spacing32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              width: 90,
-              height: 90,
-              decoration: BoxDecoration(
-                color: context.purpleBackground,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: context.purpleBorderLighter,
-                  width: 1.5,
-                ),
-              ),
-              child: Center(
-                child: HugeIcon(
-                  icon: HugeIcons.strokeRoundedNotification01,
-                  color: context.purpleIcon,
-                  size: 42,
-                ),
-              ),
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    String t(String a, String e) => isAr ? a : e;
+
+    return AppEmptyState(
+      scene: EmptyVectorScene.notifications,
+      badgeText: t('مركز التنبيهات', 'Notifications'),
+      badgeIcon: HugeIcons.strokeRoundedNotification01,
+      title: isFiltered
+          ? t('لا توجد إشعارات في هذا التصنيف', 'No notifications in this tab')
+          : t('لا توجد إشعارات حالياً', 'All caught up!'),
+      subtitle: isFiltered
+          ? t(
+              'جرّب اختيار تصنيف آخر أو العودة لعرض كل الإشعارات.',
+              'Try selecting another category or view all notifications.',
+            )
+          : t(
+              'أنت على اطلاع دائم بكل تفاصيلك المالية! ستظهر التنبيهات والتذكيرات المهمة هنا.',
+              'You are up to date with all your finances. Important reminders and alerts will appear here.',
             ),
-            const Gap(AppSpacing.spacing24),
-            Text(
-              isFiltered
-                  ? 'لا توجد إشعارات في هذا التصنيف'
-                  : 'لا توجد إشعارات حالياً',
-              style: AppTextStyles.heading5,
-              textAlign: TextAlign.center,
-            ),
-            const Gap(AppSpacing.spacing8),
-            Text(
-              isFiltered
-                  ? 'جرّب اختيار تصنيف آخر أو العودة لعرض كل الإشعارات.'
-                  : 'أنت على اطلاع دائم بكل تفاصيلك المالية! ستظهر التنبيهات والتذكيرات المهمة هنا.',
-              style: AppTextStyles.body3.copyWith(
-                color: context.secondaryText,
-                height: 1.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            const Gap(AppSpacing.spacing24),
-            if (isFiltered && onResetFilter != null)
-              PrimaryButton(
-                label: 'عرض كل الإشعارات',
-                borderRadius: BorderRadius.circular(AppRadius.radius8),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.spacing24,
-                  vertical: AppSpacing.spacing12,
-                ),
-                onPressed: onResetFilter!,
-              )
-            else
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Theme.of(context).colorScheme.primary,
-                  side: BorderSide(
-                    color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(AppRadius.radius8),
-                  ),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.spacing20,
-                    vertical: AppSpacing.spacing12,
-                  ),
-                ),
-                onPressed: () => context.push(Routes.notificationSettings),
-                icon: const HugeIcon(
-                  icon: HugeIcons.strokeRoundedSettings01,
-                  size: 18,
-                  color: AppColors.primary,
-                ),
-                label: Text(
-                  'إعدادات وتخصيص الإشعارات',
-                  style: AppTextStyles.body3.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
+      actionLabel: (isFiltered && onResetFilter != null)
+          ? t('عرض كل الإشعارات', 'Show All Notifications')
+          : t('إعدادات وتخصيص الإشعارات', 'Notification Settings'),
+      actionIcon: (isFiltered && onResetFilter != null)
+          ? HugeIcons.strokeRoundedNotification01
+          : HugeIcons.strokeRoundedSettings01,
+      onAction: (isFiltered && onResetFilter != null)
+          ? onResetFilter
+          : () => context.push(Routes.notificationSettings),
     );
   }
 }

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -40,7 +42,18 @@ class BudgetScreen extends HookConsumerWidget {
       body: allBudgetsAsyncValue.when(
         data: (allBudgets) {
           if (allBudgets.isEmpty) {
-            return Center(child: Text(l10n.noBudgetsRecordedYet));
+            final isAr = Localizations.localeOf(context).languageCode == 'ar';
+            return AppEmptyState(
+              scene: EmptyVectorScene.budgets,
+              badgeText: l10n.myBudgets,
+              badgeIcon: HugeIcons.strokeRoundedPieChart,
+              title: l10n.noBudgetsRecordedYet,
+              subtitle: isAr
+                  ? 'أنشئ ميزانية شهرية أو مخصصة لفئات إنفاقك حتى تراقب مصاريفك وتتجنب تجاوز الحد.'
+                  : 'Create monthly or custom category budgets to stay in control of your spending.',
+              actionLabel: isAr ? 'إنشاء ميزانية جديدة' : l10n.createBudget,
+              onAction: () => context.push(Routes.budgetForm),
+            );
           }
 
           // 1. Extract unique months from transactions
@@ -85,11 +98,11 @@ class BudgetScreen extends HookConsumerWidget {
                       }).toList();
 
                       if (budgetsForMonth.isEmpty) {
-                        return Center(
-                          child: Text(
-                            l10n.noTransactionsForPeriod(
-                              '${tabMonthDate.month}/${tabMonthDate.year}',
-                            ),
+                        return AppEmptyState(
+                          scene: EmptyVectorScene.budgets,
+                          compact: true,
+                          title: l10n.noTransactionsForPeriod(
+                            '${tabMonthDate.month}/${tabMonthDate.year}',
                           ),
                         );
                       }
@@ -109,7 +122,23 @@ class BudgetScreen extends HookConsumerWidget {
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => ListView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.spacing16,
+            AppSpacing.spacing12,
+            AppSpacing.spacing16,
+            100,
+          ),
+          physics: const NeverScrollableScrollPhysics(),
+          children: const [
+            AppShimmerBalanceCard(),
+            Gap(AppSpacing.spacing20),
+            AppShimmerCardList(
+              itemCount: 3,
+              padding: EdgeInsets.zero,
+            ),
+          ],
+        ),
         error: (error, stackTrace) => Center(
           child: Text(l10n.budgetDetailsCouldNotBeLoaded),
         ),

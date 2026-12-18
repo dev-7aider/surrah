@@ -65,9 +65,9 @@ class TransactionTile extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 54,
-              height: 54,
-              padding: const EdgeInsets.all(AppSpacing.spacing8),
+              width: 52,
+              height: 52,
+              padding: const EdgeInsets.all(5),
               decoration: BoxDecoration(
                 color: transaction.iconBackgroundColor(
                   context,
@@ -76,12 +76,14 @@ class TransactionTile extends ConsumerWidget {
                 borderRadius: BorderRadius.circular(AppRadius.radius12),
                 border: Border.all(
                   color: transaction.iconBorderColor(context.isDarkMode),
+                  width: 0.8,
                 ),
               ),
               child: CategoryIcon(
                 iconType: transaction.category.iconType,
                 icon: transaction.category.icon,
                 iconBackground: transaction.category.iconBackground,
+                padding: EdgeInsets.zero,
               ),
             ),
             const Gap(AppSpacing.spacing12),
@@ -118,7 +120,7 @@ class TransactionTile extends ConsumerWidget {
                     children: [
                       if (showDate)
                         Text(
-                          transaction.formattedDate,
+                          transaction.localizedDate(context),
                           style: AppTextStyles.body5.copyWith(
                             color: context.formButtonLabelTextColor,
                           ),

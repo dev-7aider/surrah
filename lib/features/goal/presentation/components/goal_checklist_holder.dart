@@ -13,13 +13,16 @@ class GoalChecklistHolder extends ConsumerWidget {
       child: itemsAsync.when(
         data: (items) {
           if (items.isEmpty) {
-            return Center(
-              child: Text(
-                'No checklist items yet.',
-                style: AppTextStyles.body3.copyWith(
-                  fontStyle: FontStyle.italic,
-                ),
-              ),
+            final isAr = Localizations.localeOf(context).languageCode == 'ar';
+            return AppEmptyState(
+              scene: EmptyVectorScene.goals,
+              compact: true,
+              title: isAr
+                  ? 'لا توجد عناصر في قائمة الهدف بعد'
+                  : 'No checklist items yet',
+              subtitle: isAr
+                  ? 'أضف عناصر فرعية بالضغط على الزر بالأسفل لتقسيم هدفك وتتبعه بسهولة.'
+                  : 'Add sub-items using the button below to break down and track your goal.',
             );
           }
           return Column(
@@ -40,7 +43,11 @@ class GoalChecklistHolder extends ConsumerWidget {
             ],
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppShimmerTileList(
+          itemCount: 3,
+          compact: true,
+          padding: EdgeInsets.zero,
+        ),
         error: (e, _) => Center(child: Text('Error: $e')),
       ),
     );

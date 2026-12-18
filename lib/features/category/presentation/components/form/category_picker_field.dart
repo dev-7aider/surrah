@@ -48,6 +48,7 @@ class CategoryPickerField extends StatelessWidget {
                   iconType: iconType.value,
                   icon: icon.value,
                   iconBackground: iconBackground.value,
+                  padding: const EdgeInsets.all(2),
                 ),
               ),
             ),

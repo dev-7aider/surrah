@@ -16,6 +16,7 @@ import 'package:pockaw/l10n/app_localizations.dart';
 
 import 'package:home_widget/home_widget.dart';
 import 'package:pockaw/core/constants/app_font_families.dart';
+import 'package:pockaw/core/services/notification_service/notification_service.dart';
 import 'package:pockaw/core/services/widget_service/widget_service.dart';
 import 'package:pockaw/core/services/widget_service/widget_sync_provider.dart';
 import 'package:pockaw/core/services/notification_service/notification_sync_provider.dart';
@@ -31,11 +32,23 @@ class MyApp extends ConsumerStatefulWidget {
 
 class _MyAppState extends ConsumerState<MyApp> {
   StreamSubscription<Uri?>? _widgetSubscription;
+  Timer? _deferredSyncTimer;
+  bool _backgroundSyncEnabled = false;
 
   @override
   void initState() {
     super.initState();
-    _initHomeWidgetDeepLinks();
+    // Defer platform channels & SQLite stream watchers until the Lottie splash
+    // animation is already running smoothly on screen.
+    _deferredSyncTimer = Timer(const Duration(milliseconds: 650), () async {
+      await WidgetService.initialize();
+      await NotificationService.initialize();
+      if (!mounted) return;
+      _initHomeWidgetDeepLinks();
+      setState(() {
+        _backgroundSyncEnabled = true;
+      });
+    });
   }
 
   Future<void> _initHomeWidgetDeepLinks() async {
@@ -53,14 +66,17 @@ class _MyAppState extends ConsumerState<MyApp> {
 
   @override
   void dispose() {
+    _deferredSyncTimer?.cancel();
     _widgetSubscription?.cancel();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(autoWidgetSyncProvider);
-    ref.watch(autoNotificationSyncProvider);
+    if (_backgroundSyncEnabled) {
+      ref.watch(autoWidgetSyncProvider);
+      ref.watch(autoNotificationSyncProvider);
+    }
     final themeMode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeNotifierProvider);
 
@@ -132,6 +148,8 @@ class _MyAppState extends ConsumerState<MyApp> {
             tertiaryContainer: AppColors.tertiary100,
             error: AppColors.red,
             surface: AppColors.light,
+            outline: Color(0x24545454),
+            outlineVariant: Color(0x11545454),
           )
         : const ColorScheme.dark(
             primary: AppColors.primary400,
@@ -142,6 +160,8 @@ class _MyAppState extends ConsumerState<MyApp> {
             tertiaryContainer: AppColors.tertiary900,
             error: AppColors.red400,
             surface: AppColors.dark,
+            outline: Color(0x24FFFFFF),
+            outlineVariant: Color(0x14FFFFFF),
           );
 
     // Use FlexThemeData.dark for the dark theme.
@@ -159,14 +179,42 @@ class _MyAppState extends ConsumerState<MyApp> {
             fontFamilyFallback: const [AppFontFamilies.tajawal],
           );
 
+    final subtleDividerColor = brightness == Brightness.light
+        ? const Color(0x11545454)
+        : const Color(0x14FFFFFF);
+
     return baseTheme.copyWith(
+      dividerColor: subtleDividerColor,
+      dividerTheme: DividerThemeData(
+        color: subtleDividerColor,
+        thickness: 0.6,
+        space: 1,
+      ),
       inputDecorationTheme: InputDecorationTheme(
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.0),
+          borderSide: BorderSide(color: colorScheme.outline, width: 0.8),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.0),
+          borderSide: BorderSide(color: colorScheme.outline, width: 0.8),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(8.0),
+          borderSide: BorderSide(color: colorScheme.primary, width: 1.0),
+        ),
         hintStyle: AppTextStyles.body3,
       ),
       bottomSheetTheme: BottomSheetThemeData(
-        backgroundColor: colorScheme.surface,
+        backgroundColor: brightness == Brightness.light
+            ? AppColors.neutral50
+            : AppColors.neutral950,
+        surfaceTintColor: Colors.transparent,
         modalBarrierColor: colorScheme.shadow.withAlpha(180),
+        dragHandleColor: brightness == Brightness.light
+            ? AppColors.neutral200
+            : AppColors.neutral700,
+        dragHandleSize: const Size(36, 2.5),
       ),
     );
   }

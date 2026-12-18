@@ -68,7 +68,7 @@ class RecentTransactionList extends ConsumerWidget {
           ),
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppShimmerTileList(itemCount: 4),
       error: (error, stackTrace) => Center(child: Text('Error: $error')),
     );
   }

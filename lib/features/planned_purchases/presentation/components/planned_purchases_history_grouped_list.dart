@@ -8,6 +8,7 @@ import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
 import 'package:pockaw/core/extensions/date_time_extension.dart';
 import 'package:pockaw/core/extensions/double_extension.dart';
+import 'package:pockaw/features/category/data/model/category_model.dart';
 import 'package:pockaw/features/planned_purchases/data/enum/purchase_priority.dart';
 import 'package:pockaw/features/planned_purchases/data/model/planned_purchase_model.dart';
 import 'package:pockaw/l10n/app_localizations.dart';
@@ -27,6 +28,8 @@ class PlannedPurchasesHistoryGroupedList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).languageCode;
+    final isArabic = locale == 'ar';
 
     if (items.isEmpty) {
       return Center(
@@ -94,7 +97,14 @@ class PlannedPurchasesHistoryGroupedList extends StatelessWidget {
           (sum, item) => sum + (item.actualPrice ?? item.estimatedPrice),
         );
 
-        final String displayDate = dateKey.toRelativeDayFormatted();
+        final String displayDate = dateKey.toRelativeDayFormatted(
+          context: context,
+          locale: locale,
+        );
+        final rawDayCurrency =
+            dayItems.isNotEmpty ? dayItems.first.currency : 'IQD';
+        final dayCurrencyDisplay =
+            (rawDayCurrency == 'IQD' && isArabic) ? 'د.ع' : rawDayCurrency;
 
         return Container(
           padding: const EdgeInsets.all(AppSpacing.spacing12),
@@ -118,7 +128,7 @@ class PlannedPurchasesHistoryGroupedList extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '- ${dayTotal.toPriceFormat()} IQD',
+                    '- ${dayTotal.toPriceFormat()} $dayCurrencyDisplay',
                     style: AppTextStyles.numericMedium.copyWith(
                       fontWeight: FontWeight.bold,
                       fontSize: 13,
@@ -129,7 +139,8 @@ class PlannedPurchasesHistoryGroupedList extends StatelessWidget {
               ),
               const Gap(AppSpacing.spacing8),
               Divider(
-                color: context.secondaryBorderLighter,
+                color: context.breakLineColor,
+                thickness: 0.6,
                 height: 1,
               ),
               const Gap(AppSpacing.spacing8),
@@ -137,8 +148,14 @@ class PlannedPurchasesHistoryGroupedList extends StatelessWidget {
               // Items for this day
               ...dayItems.map((item) {
                 final price = item.actualPrice ?? item.estimatedPrice;
+                final itemCurrencyDisplay =
+                    (item.currency == 'IQD' && isArabic)
+                        ? 'د.ع'
+                        : item.currency;
+                final categoryTitle =
+                    item.category?.getLocalizedTitle(context);
                 final timeStr = item.purchasedAt != null
-                    ? DateFormat('hh:mm a').format(item.purchasedAt!)
+                    ? DateFormat('hh:mm a', locale).format(item.purchasedAt!)
                     : '';
 
                 return Container(
@@ -150,7 +167,8 @@ class PlannedPurchasesHistoryGroupedList extends StatelessWidget {
                     color: context.secondaryBackground,
                     borderRadius: BorderRadius.circular(AppRadius.radius12),
                     border: Border.all(
-                      color: context.secondaryBorderLighter.withAlpha(50),
+                      color: context.breakLineColor,
+                      width: 0.7,
                     ),
                   ),
                   child: Row(
@@ -206,15 +224,17 @@ class PlannedPurchasesHistoryGroupedList extends StatelessWidget {
                             ),
                             Row(
                               children: [
-                                if (item.category?.title != null) ...[
+                                if (categoryTitle != null &&
+                                    categoryTitle.isNotEmpty) ...[
                                   Text(
-                                    item.category!.title,
+                                    categoryTitle,
                                     style: AppTextStyles.body4.copyWith(
                                       color: context.secondaryText,
                                       fontSize: 11,
                                     ),
                                   ),
-                                  if (timeStr.isNotEmpty) const Gap(AppSpacing.spacing4),
+                                  if (timeStr.isNotEmpty)
+                                    const Gap(AppSpacing.spacing4),
                                 ],
                                 if (timeStr.isNotEmpty)
                                   Text(
@@ -233,7 +253,7 @@ class PlannedPurchasesHistoryGroupedList extends StatelessWidget {
 
                       // Paid Price
                       Text(
-                        '${price.toPriceFormat()} ${item.currency}',
+                        '${price.toPriceFormat()} $itemCurrencyDisplay',
                         style: AppTextStyles.numericHeading.copyWith(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,

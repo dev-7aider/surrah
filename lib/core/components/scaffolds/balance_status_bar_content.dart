@@ -79,7 +79,7 @@ class BalanceStatusBarContent extends ConsumerWidget {
       loading: () => const SizedBox(
         height: 35,
         child: Center(
-          child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+          child: AppShimmerInline(width: 120, height: 14),
         ),
       ),
       error: (err, stack) => SizedBox(

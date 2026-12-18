@@ -21,6 +21,9 @@ class PlannedBudgetHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final currencyDisplay =
+        (currency == 'IQD' && isArabic) ? 'د.ع' : currency;
 
     // Calculate progress ratio (completed items / total items)
     final double progress = summary.totalCount > 0
@@ -72,7 +75,7 @@ class PlannedBudgetHeaderCard extends StatelessWidget {
 
           // Row 2: Total Planned Budget Big Highlighted Text
           Text(
-            '${summary.totalEstimatedBudget.toPriceFormat()} $currency',
+            '${summary.totalEstimatedBudget.toPriceFormat()} $currencyDisplay',
             style: AppTextStyles.numericHeading.copyWith(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -119,7 +122,9 @@ class PlannedBudgetHeaderCard extends StatelessWidget {
                 ),
               ),
               Text(
-                l10n.remainingBalance(summary.remainingPlannedBudget.toPriceFormat()),
+                l10n.remainingBalance(
+                  '${summary.remainingPlannedBudget.toPriceFormat()} $currencyDisplay',
+                ),
                 style: AppTextStyles.body4.copyWith(
                   color: context.secondaryText,
                   fontWeight: FontWeight.w600,
