@@ -5,7 +5,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/bottom_sheets/alert_bottom_sheet.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
-import 'package:pockaw/core/components/loading_indicators/loading_indicator.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/photo_viewer.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -61,9 +61,14 @@ class TransactionImagePreview extends ConsumerWidget {
                     ),
                   ),
                   frameBuilder:
-                      (context, child, frame, wasSynchronouslyLoaded) => Center(
-                        child: LoadingIndicator(),
-                      ),
+                      (context, child, frame, wasSynchronouslyLoaded) {
+                        if (wasSynchronouslyLoaded || frame != null) {
+                          return child;
+                        }
+                        return const AppShimmer(
+                          child: ShimmerBone(width: 100, height: 100),
+                        );
+                      },
                 ).image,
                 fit: BoxFit.cover,
               ),

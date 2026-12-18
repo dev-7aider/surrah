@@ -10,6 +10,7 @@ import 'package:pockaw/core/components/dialogs/toast.dart';
 import 'package:pockaw/core/components/form_fields/custom_confirm_checkbox.dart';
 import 'package:pockaw/core/components/form_fields/custom_numeric_field.dart';
 import 'package:pockaw/core/components/form_fields/custom_select_field.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -253,7 +254,7 @@ class BudgetFormScreen extends HookConsumerWidget {
         children: [
           if (isEditing && budgetDetails == null ||
               budgetDetails is AsyncLoading)
-            const Center(child: CircularProgressIndicator())
+            const AppShimmerDetailScreen()
           else if (isEditing && budgetDetails is AsyncError)
             Center(child: Text('Error loading budget: ${budgetDetails?.error}'))
           else

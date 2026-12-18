@@ -149,9 +149,10 @@ class CustomTextField extends TextField {
     bool asButton = false,
   }) => CustomInputBorder(
     borderSide: BorderSide(
+      width: 0.8,
       color: !asButton
-          ? AppColors.neutral700
-          : context?.purpleButtonBorder ?? AppColors.purple,
+          ? (context?.inputBorderColor ?? const Color(0x24545454))
+          : (context?.purpleButtonBorder ?? AppColors.purple200),
     ),
     borderRadius: BorderRadius.circular(AppSpacing.spacing8),
   );

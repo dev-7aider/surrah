@@ -133,7 +133,10 @@ class _CustomKeyboardState extends State<CustomKeyboard> {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(8),
                   color: Colors.white,
-                  border: Border.all(color: Colors.grey.shade500),
+                  border: Border.all(
+                      color: Colors.grey.shade300,
+                      width: 0.7,
+                    ),
                 ),
                 child: Center(child: Text(quickAmount[index])),
               ),
@@ -165,7 +168,10 @@ class _CustomKeyboardState extends State<CustomKeyboard> {
                   decoration: BoxDecoration(
                     color: Colors.grey.shade300,
                     borderRadius: BorderRadius.circular(50),
-                    border: Border.all(color: Colors.grey.shade500),
+                    border: Border.all(
+                      color: Colors.grey.shade300,
+                      width: 0.7,
+                    ),
                   ),
                   child: Center(
                     child: keys[index] == '{backspace}'

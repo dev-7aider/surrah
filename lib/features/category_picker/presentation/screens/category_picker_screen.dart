@@ -3,6 +3,8 @@ import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:pockaw/core/components/buttons/button_state.dart';
 import 'package:pockaw/core/components/buttons/primary_button.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/extensions/popup_extension.dart';
@@ -52,11 +54,14 @@ class CategoryPickerScreen extends ConsumerWidget {
                 .when(
                   data: (categories) {
                     if (categories.isEmpty) {
-                      return Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(AppSpacing.spacing20),
-                          child: Text(l10n.noCategoriesFound),
-                        ),
+                      final isAr =
+                          Localizations.localeOf(context).languageCode == 'ar';
+                      return AppEmptyState(
+                        scene: EmptyVectorScene.wallets,
+                        title: l10n.noCategoriesFound,
+                        subtitle: isAr
+                            ? 'لا توجد فئات مسجلة حالياً. أضف فئة جديدة لتصنيف معاملاتك وميزانياتك.'
+                            : 'No categories available yet. Add a category to organize your transactions.',
                       );
                     }
                     return ListView.separated(
@@ -76,8 +81,10 @@ class CategoryPickerScreen extends ConsumerWidget {
                           const Gap(AppSpacing.spacing12),
                     );
                   },
-                  loading: () =>
-                      const Center(child: CircularProgressIndicator()),
+                  loading: () => const AppShimmerTileList(
+                    itemCount: 6,
+                    shrinkWrap: false,
+                  ),
                   error: (error, stackTrace) =>
                       Center(child: Text('Error loading categories: $error')),
                 ),

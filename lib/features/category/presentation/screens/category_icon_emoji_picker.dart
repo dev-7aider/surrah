@@ -12,8 +12,9 @@ class CategoryIconEmojiPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     return CustomBottomSheet(
-      title: 'Select Emoji',
+      title: isAr ? 'اختر رمزاً تعبيرياً' : 'Select Emoji',
       padding: EdgeInsets.all(AppSpacing.spacing12),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.radius12),

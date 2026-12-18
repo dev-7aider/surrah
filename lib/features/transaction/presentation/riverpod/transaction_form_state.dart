@@ -169,13 +169,18 @@ class TransactionFormState {
     // Skip if not editing just in case
     if (!isEditing) return;
 
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     context.openBottomSheet(
       child: AlertBottomSheet(
         context: context,
-        title: 'Delete Transaction',
+        title: isAr ? 'حذف المعاملة' : 'Delete Transaction',
+        confirmText: isAr ? 'حذف' : 'Delete',
         content: Text(
-          'Continue to delete this transaction?',
+          isAr
+              ? 'هل أنت متأكد من حذف هذه المعاملة؟'
+              : 'Continue to delete this transaction?',
           style: AppTextStyles.body2,
+          textAlign: TextAlign.center,
         ),
         onConfirm: () async {
           if (context.mounted) {

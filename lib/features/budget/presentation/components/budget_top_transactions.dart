@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
-import 'package:pockaw/core/constants/app_text_styles.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/features/budget/data/model/budget_model.dart';
 import 'package:pockaw/features/budget/presentation/riverpod/budget_providers.dart';
@@ -22,14 +23,10 @@ class BudgetTopTransactions extends ConsumerWidget {
     return asyncTransactions.when(
       data: (allTransactions) {
         if (allTransactions.isEmpty) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.spacing20),
-            child: Center(
-              child: Text(
-                l10n.noTransactionsToDisplay,
-                style: AppTextStyles.body3,
-              ),
-            ),
+          return AppEmptyState(
+            scene: EmptyVectorScene.transactions,
+            compact: true,
+            title: l10n.noTransactionsToDisplay,
           );
         }
         // Transactions are already filtered by budget criteria. Sort by date.
@@ -51,7 +48,10 @@ class BudgetTopTransactions extends ConsumerWidget {
           separatorBuilder: (context, index) => const Gap(AppSpacing.spacing16),
         );
       },
-      loading: () => const Center(child: CircularProgressIndicator()),
+      loading: () => const AppShimmerTileList(
+        itemCount: 3,
+        padding: EdgeInsets.zero,
+      ),
       error: (error, stackTrace) =>
           Center(child: Text(l10n.budgetDetailsCouldNotBeLoaded)),
     );

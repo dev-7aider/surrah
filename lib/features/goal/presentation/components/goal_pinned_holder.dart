@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
 import 'package:pockaw/features/goal/presentation/components/goal_card.dart';
@@ -66,7 +67,7 @@ class GoalPinnedHolder extends ConsumerWidget {
                 ),
               );
             },
-            loading: () => const Center(child: CircularProgressIndicator()),
+            loading: () => const AppShimmerHorizontalCards(),
             error: (e, st) =>
                 Center(child: Text('Error: $e', style: AppTextStyles.body3)),
           ),

@@ -215,9 +215,7 @@ class DashboardCustomizationScreen extends ConsumerWidget {
                             decoration: BoxDecoration(
                               color: isVisible
                                   ? primaryColor.withValues(alpha: 0.12)
-                                  : context.secondaryBorderLighter.withValues(
-                                      alpha: 0.5,
-                                    ),
+                                  : context.breakLineColor,
                               borderRadius: BorderRadius.circular(
                                 AppRadius.radius12,
                               ),

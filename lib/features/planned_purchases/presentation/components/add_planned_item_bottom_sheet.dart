@@ -5,6 +5,7 @@ import 'package:gap/gap.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/bottom_sheets/custom_bottom_sheet.dart';
 import 'package:pockaw/core/components/buttons/primary_button.dart';
+import 'package:pockaw/core/components/dialogs/toast.dart';
 import 'package:pockaw/core/components/form_fields/custom_text_field.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -18,6 +19,7 @@ import 'package:pockaw/features/planned_purchases/data/model/planned_purchase_mo
 import 'package:pockaw/features/planned_purchases/presentation/riverpod/planned_purchases_providers.dart';
 import 'package:pockaw/features/wallet/riverpod/wallet_providers.dart';
 import 'package:pockaw/l10n/app_localizations.dart';
+import 'package:toastification/toastification.dart';
 
 class AddPlannedItemBottomSheet extends ConsumerStatefulWidget {
   final PlannedPurchaseModel? existingItem;
@@ -69,12 +71,16 @@ class _AddPlannedItemBottomSheetState
   }
 
   Future<void> _handleSave() async {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final title = _titleController.text.trim();
     final price = double.tryParse(_priceController.text.trim()) ?? 0.0;
 
     if (title.isEmpty || price <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter a valid title and amount')),
+      Toast.show(
+        isArabic
+            ? 'يرجى إدخال اسم العنصر ومبلغ تقديري صحيح'
+            : 'Please enter a valid item name and amount',
+        type: ToastificationType.warning,
       );
       return;
     }
@@ -83,6 +89,7 @@ class _AddPlannedItemBottomSheetState
 
     try {
       final dao = ref.read(plannedPurchaseDaoProvider);
+      final activeWallet = ref.read(activeWalletProvider).asData?.value;
 
       if (widget.existingItem == null) {
         // Create
@@ -90,7 +97,7 @@ class _AddPlannedItemBottomSheetState
           PlannedPurchasesCompanion(
             title: drift.Value(title),
             estimatedPrice: drift.Value(price),
-            currency: const drift.Value('IQD'),
+            currency: drift.Value(activeWallet?.currency ?? 'IQD'),
             categoryId: drift.Value(_selectedCategory?.id),
             walletId: drift.Value(_selectedWalletId),
             priority: drift.Value(_priority.dbValue),
@@ -108,8 +115,10 @@ class _AddPlannedItemBottomSheetState
             title: drift.Value(title),
             estimatedPrice: drift.Value(price),
             currency: drift.Value(widget.existingItem!.currency),
-            categoryId: drift.Value(_selectedCategory?.id ?? widget.existingItem!.categoryId),
-            walletId: drift.Value(_selectedWalletId ?? widget.existingItem!.walletId),
+            categoryId: drift.Value(
+              _selectedCategory?.id ?? widget.existingItem!.categoryId,
+            ),
+            walletId: drift.Value(_selectedWalletId),
             priority: drift.Value(_priority.dbValue),
             isPurchased: drift.Value(widget.existingItem!.isPurchased),
             actualPrice: drift.Value(widget.existingItem!.actualPrice),
@@ -129,8 +138,11 @@ class _AddPlannedItemBottomSheetState
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+        Toast.show(
+          isArabic
+              ? 'حدث خطأ أثناء حفظ العنصر'
+              : 'Failed to save item',
+          type: ToastificationType.error,
         );
       }
     } finally {
@@ -146,6 +158,12 @@ class _AddPlannedItemBottomSheetState
     final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final walletsAsync = ref.watch(allWalletsStreamProvider);
     final wallets = walletsAsync.asData?.value ?? [];
+    final activeWallet = ref.watch(activeWalletProvider).asData?.value;
+    final rawCurrency =
+        widget.existingItem?.currency ?? activeWallet?.currency ?? 'IQD';
+    final currencyDisplay =
+        (rawCurrency == 'IQD' && isArabic) ? 'د.ع' : rawCurrency;
+    final noWalletText = isArabic ? 'بدون محفظة محددة' : 'None';
 
     return CustomBottomSheet(
       title: widget.existingItem == null
@@ -173,7 +191,7 @@ class _AddPlannedItemBottomSheetState
             controller: _priceController,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             label: l10n.estimatedPrice,
-            hint: '0.00 IQD',
+            hint: '0 $currencyDisplay',
             prefixIcon: HugeIcons.strokeRoundedMoneyBag02,
           ),
           const Gap(AppSpacing.spacing16),
@@ -276,7 +294,8 @@ class _AddPlannedItemBottomSheetState
                   ),
                   const Gap(AppSpacing.spacing8),
                   Text(
-                    _selectedCategory?.title ?? l10n.selectCategory,
+                    _selectedCategory?.getLocalizedTitle(context) ??
+                        l10n.selectCategory,
                     style: AppTextStyles.body3.copyWith(
                       color: _selectedCategory == null
                           ? context.secondaryText
@@ -314,15 +333,15 @@ class _AddPlannedItemBottomSheetState
                       : null,
                   isExpanded: true,
                   hint: Text(
-                    'None',
+                    noWalletText,
                     style: AppTextStyles.body3.copyWith(
                       color: context.secondaryText,
                     ),
                   ),
                   items: [
-                    const DropdownMenuItem<int?>(
+                    DropdownMenuItem<int?>(
                       value: null,
-                      child: Text('None'),
+                      child: Text(noWalletText),
                     ),
                     ...wallets.map((w) {
                       return DropdownMenuItem<int?>(
@@ -345,7 +364,7 @@ class _AddPlannedItemBottomSheetState
             context: context,
             controller: _notesController,
             label: l10n.notesOptional,
-            hint: 'Notes...',
+            hint: isArabic ? 'أضف ملاحظة إضافية...' : 'Add notes...',
             prefixIcon: HugeIcons.strokeRoundedNote01,
           ),
           const Gap(AppSpacing.spacing24),

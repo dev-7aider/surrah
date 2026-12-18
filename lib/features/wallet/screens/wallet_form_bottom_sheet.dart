@@ -94,9 +94,14 @@ class WalletFormBottomSheet extends HookConsumerWidget {
               label: l10n.saveAccount,
               state: ButtonState.active,
               onPressed: () async {
+                final isAr =
+                    Localizations.localeOf(context).languageCode == 'ar';
+                final enteredName = nameController.text.trim();
                 final newWallet = WalletModel(
                   id: wallet?.id, // Keep ID for updates, null for inserts
-                  name: nameController.text.trim(),
+                  name: enteredName.isEmpty
+                      ? (isAr ? 'محفظتي الرئيسية' : 'Main Wallet')
+                      : enteredName,
                   balance: balanceController.text.takeNumericAsDouble(),
                   currency: currency.isoCode,
                   iconName: wallet?.iconName, // Preserve or add UI to change

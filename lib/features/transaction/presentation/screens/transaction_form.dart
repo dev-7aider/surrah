@@ -5,6 +5,7 @@ import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/button_state.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
 import 'package:pockaw/core/components/buttons/primary_button.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
@@ -90,8 +91,11 @@ class TransactionForm extends HookConsumerWidget {
                       // The hook's useEffect will handle updates when transactionData changes.
                       data: (transactionData) =>
                           _buildActualForm(context, ref, formState),
-                      loading: () =>
-                          const Center(child: CircularProgressIndicator()),
+                      loading: () => const AppShimmerTileList(
+                        itemCount: 5,
+                        compact: true,
+                        padding: EdgeInsets.zero,
+                      ),
                       error: (err, stack) => Center(
                         child: Text('Error loading transaction: $err'),
                       ),

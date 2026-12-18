@@ -8,9 +8,8 @@ class ActionButton extends ConsumerWidget {
     final unreadCount = ref.watch(unreadNotificationsCountProvider);
 
     return Row(
-      spacing: context.isDesktopLayout
-          ? AppSpacing.spacing16
-          : AppSpacing.spacing8,
+      mainAxisSize: MainAxisSize.min,
+      spacing: context.isDesktopLayout ? AppSpacing.spacing12 : 6,
       children: [
         ThemeModeSwitcher(),
         CustomIconButton(

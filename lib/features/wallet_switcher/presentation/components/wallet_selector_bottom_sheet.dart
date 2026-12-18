@@ -4,24 +4,27 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/bottom_sheets/alert_bottom_sheet.dart';
 import 'package:pockaw/core/components/bottom_sheets/custom_bottom_sheet.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
 import 'package:pockaw/core/extensions/double_extension.dart';
 import 'package:pockaw/core/extensions/popup_extension.dart';
 import 'package:pockaw/core/extensions/text_style_extensions.dart';
+import 'package:pockaw/core/services/widget_service/widget_sync_provider.dart';
 import 'package:pockaw/features/wallet/data/model/wallet_model.dart';
 import 'package:pockaw/features/wallet/riverpod/wallet_providers.dart';
-
 import 'package:pockaw/l10n/app_localizations.dart';
 
 class WalletSelectorBottomSheet extends ConsumerWidget {
   const WalletSelectorBottomSheet({super.key});
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final allWalletsAsync = ref.watch(allWalletsStreamProvider);
     final activeWalletAsync = ref.watch(activeWalletProvider);
     final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return CustomBottomSheet(
       title: l10n.selectWallet,
@@ -44,57 +47,82 @@ class WalletSelectorBottomSheet extends ConsumerWidget {
               final wallet = wallets[index];
               final bool isSelected =
                   activeWalletAsync.asData?.value?.id == wallet.id;
+              final rawSymbol = wallet.currencyByIsoCode(ref).symbol;
+              final currencyDisplay =
+                  (rawSymbol == 'IQD' && isArabic) ? 'د.ع' : rawSymbol;
 
               return ListTile(
                 title: Text(
                   wallet.name,
                   style: AppTextStyles.body2.bold.copyWith(
-                    color: context.secondaryText,
+                    color: context.colors.onSurface,
                   ),
                 ),
                 dense: true,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppSpacing.spacing12),
-                  side: BorderSide(color: context.secondaryBorderLighter),
+                  side: BorderSide(
+                    color: isSelected
+                        ? AppColors.primary.withValues(alpha: 0.45)
+                        : context.secondaryBorderLighter,
+                    width: isSelected ? 1.1 : 0.8,
+                  ),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.spacing16,
+                  vertical: 2,
                 ),
                 subtitle: Text(
-                  '${wallet.currencyByIsoCode(ref).symbol} ${wallet.balance.toPriceFormat()}',
-                  style: AppTextStyles.body3,
+                  '${wallet.balance.toPriceFormat()} $currencyDisplay',
+                  style: AppTextStyles.body3.copyWith(
+                    color: context.secondaryText,
+                  ),
                 ),
                 trailing: HugeIcon(
                   icon: isSelected
-                      ? HugeIcons.strokeRoundedCheckmarkCircle01
+                      ? HugeIcons.strokeRoundedCheckmarkCircle02
                       : HugeIcons.strokeRoundedCircle,
-                  color: isSelected ? Colors.green : Colors.grey,
+                  color: isSelected
+                      ? AppColors.primary
+                      : context.secondaryText.withValues(alpha: 0.5),
                 ),
                 onTap: () {
                   if (isSelected) return;
                   context.openBottomSheet(
                     child: AlertBottomSheet(
-                      title: 'Switch Wallet',
+                      context: context,
+                      title: isArabic ? 'تبديل المحفظة' : 'Switch Wallet',
+                      confirmText: isArabic ? 'تبديل' : 'Switch',
+                      cancelText: isArabic ? 'إلغاء' : 'Cancel',
                       content: Text(
-                        'Are you sure you want to switch to ${wallet.name}?',
+                        isArabic
+                            ? 'هل أنت متأكد من التبديل إلى محفظة "${wallet.name}"؟'
+                            : 'Are you sure you want to switch to "${wallet.name}"?',
                         style: AppTextStyles.body2,
+                        textAlign: TextAlign.center,
                       ),
                       onConfirm: () {
                         ref
                             .read(activeWalletProvider.notifier)
                             .setActiveWallet(wallet);
-                        context.pop(); // Close the dialog
-                        context.pop(); // Close the bottom sheet
+                        ref.read(widgetSyncProvider).syncWidgetData();
+                        context.pop(); // Close confirmation sheet
+                        context.pop(); // Close wallet selector sheet
                       },
                     ),
                   );
                 },
               );
             },
-            separatorBuilder: (context, index) => const Divider(height: 1),
+            separatorBuilder: (context, index) =>
+                const SizedBox(height: AppSpacing.spacing8),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppShimmerTileList(
+          itemCount: 3,
+          compact: true,
+          padding: EdgeInsets.zero,
+        ),
         error: (error, stack) => Center(child: Text('Error: $error')),
       ),
     );

@@ -9,8 +9,10 @@ class ThemeModeSwitcher extends ConsumerWidget {
   const ThemeModeSwitcher({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
     return CustomIconButton(
       context,
+      tooltip: isAr ? 'تبديل المظهر' : 'Toggle theme',
       onPressed: () {
         // Toggle theme mode
         ref.read(themeModeProvider.notifier).toggleThemeMode();

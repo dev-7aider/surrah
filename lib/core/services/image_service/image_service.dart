@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
-import 'package:go_router/go_router.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as path;
@@ -15,6 +14,7 @@ import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/extensions/popup_extension.dart';
 import 'package:pockaw/core/extensions/screen_utils_extensions.dart';
 import 'package:pockaw/core/utils/logger.dart';
+import 'package:pockaw/l10n/app_localizations.dart';
 import 'package:uuid/uuid.dart';
 
 class ImageService {
@@ -53,31 +53,33 @@ class ImageService {
       return await pickImageFromGallery();
     }
 
+    final l10n = AppLocalizations.of(context);
     return await context.openBottomSheet<File?>(
-      child: CustomBottomSheet(
-        title: 'Pick Image',
+      child: const SizedBox.shrink(),
+      builder: (sheetContext) => CustomBottomSheet(
+        title: l10n.pickImage,
         child: Row(
           children: [
             Expanded(
               child: SecondaryButton(
-                context: context,
+                context: sheetContext,
                 onPressed: () async {
                   final file = await takePhoto();
-                  if (context.mounted) context.pop(file);
+                  if (sheetContext.mounted) Navigator.of(sheetContext).pop(file);
                 },
-                label: 'Camera',
+                label: l10n.camera,
                 icon: HugeIcons.strokeRoundedCamera01,
               ),
             ),
             const Gap(AppSpacing.spacing8),
             Expanded(
               child: SecondaryButton(
-                context: context,
+                context: sheetContext,
                 onPressed: () async {
                   final file = await pickImageFromGallery();
-                  if (context.mounted) context.pop(file);
+                  if (sheetContext.mounted) Navigator.of(sheetContext).pop(file);
                 },
-                label: 'Gallery',
+                label: l10n.gallery,
                 icon: HugeIcons.strokeRoundedImage01,
               ),
             ),

@@ -235,7 +235,8 @@ class _PlannedPurchasesFilterBottomSheetState
                   const Gap(AppSpacing.spacing8),
                   Expanded(
                     child: Text(
-                      _selectedCategory?.title ?? l10n.selectCategory,
+                      _selectedCategory?.getLocalizedTitle(context) ??
+                          l10n.selectCategory,
                       style: AppTextStyles.body3.copyWith(
                         color: _selectedCategory == null
                             ? context.secondaryText

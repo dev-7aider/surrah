@@ -20,12 +20,12 @@ extension PopupExtension on BuildContext {
   Future<T?> openBottomSheetNoBarrier<T>(
     Widget child, {
     double? height,
-    Color backgroundColor = Colors.white,
+    Color? backgroundColor,
   }) {
     return showModalBottomSheet(
       context: this,
       barrierColor: Colors.transparent,
-      backgroundColor: backgroundColor,
+      backgroundColor: backgroundColor ?? bottomSheetBackground,
       showDragHandle: true,
       builder: (context) => SizedBox(
         height: height ?? MediaQuery.of(context).size.height * 0.4,

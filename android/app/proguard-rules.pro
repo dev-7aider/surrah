@@ -24,3 +24,8 @@
 -dontwarn androidx.**
 -dontwarn com.google.android.play.core.**
 -keep class androidx.lifecycle.DefaultLifecycleObserver
+
+# Google Play Services Auth & Google Sign-In Rules
+-keep class com.google.android.gms.auth.** { *; }
+-keep class com.google.android.gms.common.** { *; }
+-keep class io.flutter.plugins.googlesignin.** { *; }

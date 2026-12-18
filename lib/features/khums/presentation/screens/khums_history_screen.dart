@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hugeicons/hugeicons.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -28,8 +31,15 @@ class KhumsHistoryScreen extends ConsumerWidget {
       body: allYearsAsync.when(
         data: (years) {
           if (years.isEmpty) {
-            return Center(
-              child: Text(l10n.noData, style: AppTextStyles.body2),
+            final isAr = Localizations.localeOf(context).languageCode == 'ar';
+            return AppEmptyState(
+              scene: EmptyVectorScene.khums,
+              badgeText: l10n.khumsHistory,
+              badgeIcon: HugeIcons.strokeRoundedSafe,
+              title: l10n.noData,
+              subtitle: isAr
+                  ? 'سيظهر هنا سجل سنواتك الخمسية السابقة وتفاصيل دفعاتها بعد تسجيلها.'
+                  : 'Your past Khums years and payment records will appear here once recorded.',
             );
           }
 
@@ -127,7 +137,11 @@ class KhumsHistoryScreen extends ConsumerWidget {
             },
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppShimmerCardList(
+          itemCount: 3,
+          shrinkWrap: false,
+          padding: EdgeInsets.all(AppSpacing.spacing16),
+        ),
         error: (e, st) => Center(child: Text('Error: $e')),
       ),
     );

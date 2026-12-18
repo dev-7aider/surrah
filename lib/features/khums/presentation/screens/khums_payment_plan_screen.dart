@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/primary_button.dart';
 import 'package:pockaw/core/components/chips/custom_chip.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -350,8 +351,25 @@ class _KhumsPaymentPlanScreenState
                             ],
                           );
                         },
-                        loading: () => const Center(
-                          child: CircularProgressIndicator(),
+                        loading: () => const Padding(
+                          padding: EdgeInsets.only(top: AppSpacing.spacing12),
+                          child: AppShimmer(
+                            child: Column(
+                              children: [
+                                ShimmerBone(
+                                  width: double.infinity,
+                                  height: 42,
+                                  radius: AppRadius.radius8,
+                                ),
+                                Gap(AppSpacing.spacing8),
+                                ShimmerBone(
+                                  width: double.infinity,
+                                  height: 42,
+                                  radius: AppRadius.radius8,
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                         error: (e, st) => Text('Error: $e'),
                       ),
@@ -362,7 +380,7 @@ class _KhumsPaymentPlanScreenState
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppShimmerDetailScreen(),
         error: (e, st) => Center(child: Text('Error: $e')),
       ),
     );

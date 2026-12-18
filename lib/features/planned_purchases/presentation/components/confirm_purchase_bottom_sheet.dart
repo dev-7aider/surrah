@@ -4,6 +4,7 @@ import 'package:gap/gap.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/bottom_sheets/custom_bottom_sheet.dart';
 import 'package:pockaw/core/components/buttons/primary_button.dart';
+import 'package:pockaw/core/components/dialogs/toast.dart';
 import 'package:pockaw/core/components/form_fields/custom_text_field.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
@@ -18,9 +19,9 @@ import 'package:pockaw/features/planned_purchases/presentation/riverpod/planned_
 import 'package:pockaw/features/transaction/data/model/transaction_model.dart';
 import 'package:pockaw/features/user_activity/data/enum/user_activity_action.dart';
 import 'package:pockaw/features/user_activity/riverpod/user_activity_provider.dart';
-import 'package:pockaw/features/wallet/data/model/wallet_model.dart';
 import 'package:pockaw/features/wallet/riverpod/wallet_providers.dart';
 import 'package:pockaw/l10n/app_localizations.dart';
+import 'package:toastification/toastification.dart';
 
 class ConfirmPurchaseBottomSheet extends ConsumerStatefulWidget {
   final PlannedPurchaseModel item;
@@ -54,6 +55,7 @@ class _ConfirmPurchaseBottomSheetState
   }
 
   Future<void> _handleConfirm() async {
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final actualPrice = double.tryParse(_priceController.text.trim()) ??
         widget.item.estimatedPrice;
 
@@ -65,8 +67,11 @@ class _ConfirmPurchaseBottomSheetState
         wallets.firstOrNull;
 
     if (wallet == null || wallet.id == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a wallet')),
+      Toast.show(
+        isArabic
+            ? 'يرجى اختيار محفظة لإتمام الخصم'
+            : 'Please select a wallet',
+        type: ToastificationType.warning,
       );
       return;
     }
@@ -100,7 +105,9 @@ class _ConfirmPurchaseBottomSheetState
               title: widget.item.title,
             ),
         wallet: updatedWallet,
-        notes: 'Planned Purchase executed',
+        notes: isArabic
+            ? 'تنفيذ عنصر من خطط الشراء'
+            : 'Planned purchase executed',
       );
 
       final transactionId = await db.transactionDao.addTransaction(transaction);
@@ -126,8 +133,11 @@ class _ConfirmPurchaseBottomSheetState
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+        Toast.show(
+          isArabic
+              ? 'حدث خطأ أثناء تأكيد عملية الشراء'
+              : 'Failed to confirm purchase',
+          type: ToastificationType.error,
         );
       }
     } finally {
@@ -140,6 +150,10 @@ class _ConfirmPurchaseBottomSheetState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final currencyDisplay = (widget.item.currency == 'IQD' && isArabic)
+        ? 'د.ع'
+        : widget.item.currency;
     final walletsAsync = ref.watch(allWalletsStreamProvider);
     final wallets = walletsAsync.asData?.value ?? [];
 
@@ -185,7 +199,9 @@ class _ConfirmPurchaseBottomSheetState
                         ),
                       ),
                       Text(
-                        'Estimated: ${widget.item.estimatedPrice.toPriceFormat()} ${widget.item.currency}',
+                        isArabic
+                            ? '${l10n.estimatedPrice}: ${widget.item.estimatedPrice.toPriceFormat()} $currencyDisplay'
+                            : 'Estimated: ${widget.item.estimatedPrice.toPriceFormat()} $currencyDisplay',
                         style: AppTextStyles.body4.copyWith(
                           color: context.secondaryText,
                         ),
@@ -217,7 +233,7 @@ class _ConfirmPurchaseBottomSheetState
           const Gap(AppSpacing.spacing8),
           if (wallets.isEmpty)
             Text(
-              'No wallets available',
+              isArabic ? 'لا توجد محافظ متاحة' : 'No wallets available',
               style: AppTextStyles.body4.copyWith(color: context.secondaryText),
             )
           else
@@ -248,7 +264,7 @@ class _ConfirmPurchaseBottomSheetState
                           Text(w.name),
                           const Spacer(),
                           Text(
-                            w.formattedBalance,
+                            '${w.balance.toPriceFormat()} ${(w.currency == 'IQD' && isArabic) ? 'د.ع' : w.currency}',
                             style: AppTextStyles.body4.copyWith(
                               color: context.secondaryText,
                             ),

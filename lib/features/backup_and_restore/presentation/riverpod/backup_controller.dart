@@ -1,29 +1,26 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart';
 import 'package:pockaw/core/components/dialogs/toast.dart';
+import 'package:pockaw/core/database/daos/user_dao.dart';
 import 'package:pockaw/core/services/data_backup_service/data_backup_service.dart';
 import 'package:pockaw/core/services/data_backup_service/data_backup_service_provider.dart';
 import 'package:pockaw/core/services/google/google_auth_service.dart';
 import 'package:pockaw/core/services/google/google_drive_service.dart';
+import 'package:pockaw/core/services/widget_service/widget_sync_provider.dart';
 import 'package:pockaw/core/utils/logger.dart';
-import 'package:pockaw/features/user_activity/riverpod/user_activity_provider.dart';
-import 'package:pockaw/features/user_activity/data/enum/user_activity_action.dart';
 import 'package:pockaw/features/authentication/presentation/riverpod/auth_provider.dart';
+import 'package:pockaw/features/user_activity/data/enum/user_activity_action.dart';
+import 'package:pockaw/features/user_activity/riverpod/user_activity_provider.dart';
 import 'package:pockaw/features/wallet/riverpod/wallet_providers.dart';
-import 'package:pockaw/core/database/daos/user_dao.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:toastification/toastification.dart';
 
-// Placeholder providers if not globally exported yet.
-// Ensure these match your actual provider definitions.
-// If they are defined elsewhere, you can remove these lines.
-final googleAuthServiceProvider = Provider((ref) => GoogleAuthService());
-final googleDriveServiceProvider = Provider(
-  (ref) => GoogleDriveService(ref.read(googleAuthServiceProvider)),
+final googleDriveServiceProvider = Provider<GoogleDriveService>(
+  (ref) => GoogleDriveService(ref.watch(googleAuthServiceProvider)),
 );
 
-// The main provider
 final backupControllerProvider =
     NotifierProvider<BackupController, BackupState>(BackupController.new);
 
@@ -66,6 +63,7 @@ class BackupState {
     DateTime? lastLocalBackupTime,
     DateTime? lastLocalRestoreTime,
     String? driveDirectory,
+    bool clearDriveInfo = false,
     DateTime? lastDriveBackupTime,
     DateTime? lastDriveRestoreTime,
     List<DriveFileSummary>? driveBackups,
@@ -77,26 +75,41 @@ class BackupState {
       localDirectory: localDirectory ?? this.localDirectory,
       lastLocalBackupTime: lastLocalBackupTime ?? this.lastLocalBackupTime,
       lastLocalRestoreTime: lastLocalRestoreTime ?? this.lastLocalRestoreTime,
-      driveDirectory: driveDirectory ?? this.driveDirectory,
-      lastDriveBackupTime: lastDriveBackupTime ?? this.lastDriveBackupTime,
-      lastDriveRestoreTime: lastDriveRestoreTime ?? this.lastDriveRestoreTime,
-      driveBackups: driveBackups ?? this.driveBackups,
+      driveDirectory:
+          clearDriveInfo ? null : (driveDirectory ?? this.driveDirectory),
+      lastDriveBackupTime: clearDriveInfo
+          ? null
+          : (lastDriveBackupTime ?? this.lastDriveBackupTime),
+      lastDriveRestoreTime:
+          lastDriveRestoreTime ?? this.lastDriveRestoreTime,
+      driveBackups:
+          clearDriveInfo ? const [] : (driveBackups ?? this.driveBackups),
       localBackups: localBackups ?? this.localBackups,
     );
   }
 }
 
 class BackupController extends Notifier<BackupState> {
-  late final GoogleAuthService _authService;
-  late final GoogleDriveService _driveService;
-  late final DataBackupService _backupService;
+  late GoogleAuthService _authService;
+  late GoogleDriveService _driveService;
+  late DataBackupService _backupService;
 
   @override
   BackupState build() {
-    _authService = ref.read(googleAuthServiceProvider);
-    _driveService = ref.read(googleDriveServiceProvider);
-    _backupService = ref.read(dataBackupServiceProvider);
-    fetchLastBackup();
+    _authService = ref.watch(googleAuthServiceProvider);
+    _driveService = ref.watch(googleDriveServiceProvider);
+    _backupService = ref.watch(dataBackupServiceProvider);
+
+    // Refresh Drive backup info automatically whenever Google account changes
+    ref.listen<GoogleAuthState>(googleAuthProvider, (previous, next) {
+      if (next.isSignedIn && previous?.account?.id != next.account?.id) {
+        fetchLastDriveBackupFile();
+      } else if (!next.isSignedIn && (previous?.isSignedIn ?? false)) {
+        state = state.copyWith(clearDriveInfo: true);
+      }
+    });
+
+    Future.microtask(fetchLastBackup);
     return const BackupState();
   }
 
@@ -106,28 +119,41 @@ class BackupController extends Notifier<BackupState> {
   }
 
   // --- Drive Backup Flow ---
-  Future<void> backupToDrive() async {
+  Future<bool> backupToDrive({bool isArabic = true}) async {
     state = state.copyWith(
       status: BackupStatus.loading,
-      message: 'Checking permissions...',
+      message: isArabic
+          ? 'جاري التحقق من صلاحية Google Drive...'
+          : 'Checking Google Drive permissions...',
     );
 
     try {
       bool hasAccess = await _authService.hasDriveAccess();
-      if (!hasAccess) hasAccess = await _authService.requestDriveAccess();
+      if (!hasAccess) {
+        hasAccess = await _authService.requestDriveAccess();
+      }
 
       if (!hasAccess) {
         state = state.copyWith(
           status: BackupStatus.error,
-          message: 'Permission denied',
+          message: isArabic
+              ? 'لم يتم منح صلاحية الوصول إلى Google Drive.'
+              : 'Permission denied.',
         );
-        Toast.show('Permission denied. Please grant access to Google Drive.');
-        return;
+        Toast.show(
+          isArabic
+              ? 'يرجى تسجيل الدخول ومنح صلاحية Google Drive لإتمام النسخ الاحتياطي.'
+              : 'Please sign in and grant Google Drive access.',
+          type: ToastificationType.warning,
+        );
+        return false;
       }
 
       state = state.copyWith(
         status: BackupStatus.loading,
-        message: 'Creating local backup...',
+        message: isArabic
+            ? 'جاري تجهيز ملف النسخة الاحتياطية...'
+            : 'Creating backup archive...',
       );
 
       final zip = await _backupService.createBackupZipFile(
@@ -138,29 +164,49 @@ class BackupController extends Notifier<BackupState> {
 
       state = state.copyWith(
         status: BackupStatus.loading,
-        message: 'Uploading to Drive...',
+        message: isArabic
+            ? 'جاري رفع النسخة إلى Google Drive...'
+            : 'Uploading to Google Drive...',
       );
-      await _driveService.uploadBackup(zip);
+
+      final uploaded = await _driveService.uploadBackup(zip);
+      final allDriveBackups = await _driveService.searchBackups();
 
       state = state.copyWith(
         status: BackupStatus.success,
-        message: 'Backup uploaded successfully!',
-        localDirectory: basename(zip.path),
-        lastLocalBackupTime: DateTime.now(),
+        message: isArabic
+            ? 'تم رفع النسخة الاحتياطية إلى Google Drive بنجاح!'
+            : 'Backup uploaded to Google Drive successfully!',
+        driveDirectory:
+            '${GoogleDriveService.backupFolderName} / ${uploaded?.name ?? basename(zip.path)}',
+        lastDriveBackupTime: uploaded?.modifiedTime ?? DateTime.now(),
+        driveBackups: allDriveBackups,
       );
 
-      ref
-          .read(userActivityServiceProvider)
-          .logActivity(
+      ref.read(userActivityServiceProvider).logActivity(
             action: UserActivityAction.cloudBackupCreated,
             metadata: basename(zip.path),
             userId: ref.read(authStateProvider).id,
           );
 
-      Toast.show('Backup uploaded successfully!');
+      Toast.show(
+        isArabic
+            ? 'تم حفظ النسخة الاحتياطية على Google Drive بنجاح'
+            : 'Backup uploaded to Google Drive successfully!',
+        type: ToastificationType.success,
+      );
 
-      // Cleanup local file
-      if (await zip.exists()) await zip.delete();
+      // Keep local copy list updated as well, or cleanup temp duplicate
+      await fetchLastLocalBackupFile();
+      return true;
+    } on GoogleAuthException catch (e) {
+      final msg = e.localizedMessage(isArabic: isArabic);
+      state = state.copyWith(
+        status: BackupStatus.error,
+        message: msg,
+      );
+      Toast.show(msg, type: ToastificationType.error);
+      return false;
     } catch (e, st) {
       Log.e('backupToDrive failed: $e\n$st', label: 'BackupController');
       state = state.copyWith(
@@ -168,19 +214,22 @@ class BackupController extends Notifier<BackupState> {
         message: 'Backup failed: $e',
       );
 
-      ref
-          .read(userActivityServiceProvider)
-          .logActivity(
+      ref.read(userActivityServiceProvider).logActivity(
             action: UserActivityAction.cloudBackupFailed,
             userId: ref.read(authStateProvider).id,
           );
 
-      Toast.show('Backup failed');
+      Toast.show(
+        isArabic
+            ? 'فشل رفع النسخة الاحتياطية إلى Google Drive.'
+            : 'Google Drive backup failed.',
+        type: ToastificationType.error,
+      );
+      return false;
     }
   }
 
   /// Create a local backup zip file and return the [File] if successful.
-  /// Logs user activity on success/failure and updates state.
   Future<File?> backupLocally() async {
     state = state.copyWith(
       status: BackupStatus.loading,
@@ -204,23 +253,23 @@ class BackupController extends Notifier<BackupState> {
           localBackups: localFiles,
         );
 
-        ref
-            .read(userActivityServiceProvider)
-            .logActivity(
+        ref.read(userActivityServiceProvider).logActivity(
               action: UserActivityAction.backupCreated,
               metadata: zip.path,
               userId: ref.read(authStateProvider).id,
             );
 
-        Toast.show('Backup saved successfully');
+        Toast.show(
+          'تم حفظ النسخة الاحتياطية بنجاح',
+          type: ToastificationType.success,
+        );
 
-        // Prompt system share sheet so user can easily export to Downloads/Drive
         try {
           await SharePlus.instance.share(
             ShareParams(
               files: [XFile(zip.path, mimeType: 'application/zip')],
-              text: 'Pockaw Backup - صُـرّة',
-              subject: 'Pockaw Backup',
+              text: 'SURRAH Backup - صُـرّة',
+              subject: 'SURRAH Backup',
             ),
           );
         } catch (e) {
@@ -240,7 +289,6 @@ class BackupController extends Notifier<BackupState> {
             .logActivity(action: UserActivityAction.restoreFailed);
 
         Toast.show('Backup failed or cancelled.');
-
         return null;
       }
     } catch (e, st) {
@@ -259,120 +307,212 @@ class BackupController extends Notifier<BackupState> {
   }
 
   // --- Drive Restore Flow (Step 1: List) ---
-  Future<void> fetchDriveBackups() async {
-    state = state.copyWith(
-      status: BackupStatus.loading,
-      message: 'Searching Drive...',
-    );
+  Future<List<DriveFileSummary>> fetchDriveBackups({
+    bool isArabic = true,
+    bool silent = false,
+  }) async {
+    if (!silent) {
+      state = state.copyWith(
+        status: BackupStatus.loading,
+        message: isArabic
+            ? 'جاري البحث عن النسخ الاحتياطية في Google Drive...'
+            : 'Searching Google Drive backups...',
+      );
+    }
+
     try {
-      // Ensure access
       bool hasAccess = await _authService.hasDriveAccess();
-      if (!hasAccess) hasAccess = await _authService.requestDriveAccess();
+      if (!hasAccess && !silent) {
+        hasAccess = await _authService.requestDriveAccess();
+      }
       if (!hasAccess) {
         state = state.copyWith(
-          status: BackupStatus.error,
+          status: BackupStatus.idle,
           message: 'Permission denied',
         );
-        return;
+        return const [];
       }
 
       final backups = await _driveService.searchBackups();
-      if (backups.isEmpty) {
-        state = state.copyWith(
-          status: BackupStatus.success,
-          message: 'No backups found.',
-          driveBackups: [],
-        );
-      } else {
-        state = state.copyWith(
-          status: BackupStatus.idle,
-          driveBackups: backups,
-          message: 'Found ${backups.length} backups.',
-        ); // Ready to show list
+      final latest = backups.isNotEmpty ? backups.first : null;
+
+      state = state.copyWith(
+        status: BackupStatus.idle,
+        driveBackups: backups,
+        driveDirectory: latest != null
+            ? '${GoogleDriveService.backupFolderName} / ${latest.name}'
+            : state.driveDirectory,
+        lastDriveBackupTime: latest?.modifiedTime ?? state.lastDriveBackupTime,
+        message: backups.isEmpty
+            ? (isArabic
+                ? 'لا توجد نسخ احتياطية محفوظة على Google Drive.'
+                : 'No backups found on Google Drive.')
+            : 'Found ${backups.length} backups.',
+      );
+      return backups;
+    } on GoogleAuthException catch (e) {
+      final msg = e.localizedMessage(isArabic: isArabic);
+      state = state.copyWith(
+        status: BackupStatus.error,
+        message: msg,
+      );
+      if (!silent) {
+        Toast.show(msg, type: ToastificationType.error);
       }
+      return const [];
     } catch (e, st) {
       Log.e('fetchDriveBackups failed: $e\n$st', label: 'BackupController');
       state = state.copyWith(
         status: BackupStatus.error,
         message: 'Search failed: $e',
       );
+      if (!silent) {
+        Toast.show(
+          isArabic
+              ? 'تعذر جلب النسخ الاحتياطية من Google Drive.'
+              : 'Could not fetch backups from Google Drive.',
+          type: ToastificationType.error,
+        );
+      }
+      return const [];
     }
   }
 
   // --- Drive Restore Flow (Step 2: Restore) ---
-  Future<void> restoreFromDrive(String fileId) async {
+  Future<bool> restoreFromDrive(String fileId, {bool isArabic = true}) async {
     state = state.copyWith(
       status: BackupStatus.loading,
-      message: 'Downloading backup...',
+      message: isArabic
+          ? 'جاري تنزيل النسخة الاحتياطية من Google Drive...'
+          : 'Downloading backup from Google Drive...',
     );
+    File? file;
     try {
-      final file = await _driveService.downloadBackup(fileId);
+      file = await _driveService.downloadBackup(fileId);
       if (file == null) throw Exception('Download failed');
 
       state = state.copyWith(
         status: BackupStatus.loading,
-        message: 'Restoring data...',
+        message: isArabic
+            ? 'جاري استعادة كافة البيانات...'
+            : 'Restoring your data...',
       );
+
       final success = await _backupService.restoreDataFromFile(file);
 
-      if (success) {
-        // Refresh active wallet
-        await ref.read(activeWalletProvider.notifier).setDefaultWallet();
-
-        state = state.copyWith(
-          status: BackupStatus.success,
-          message: 'Restore complete! Please restart the app.',
-          lastDriveRestoreTime: DateTime.now(),
-        );
-
-        ref
-            .read(userActivityServiceProvider)
-            .logActivity(
-              action: UserActivityAction.cloudBackupRestored,
-              metadata: file.path,
-              userId: ref.read(authStateProvider).id,
-            );
-
-        Toast.show('Restore from Google Drive complete');
-      } else {
+      if (!success) {
         state = state.copyWith(
           status: BackupStatus.error,
           message: 'Restore process failed.',
         );
-
-        ref
-            .read(userActivityServiceProvider)
-            .logActivity(
+        ref.read(userActivityServiceProvider).logActivity(
               action: UserActivityAction.cloudRestoreFailed,
               userId: ref.read(authStateProvider).id,
             );
-
-        Toast.show('Restore from Google Drive failed');
+        Toast.show(
+          isArabic
+              ? 'فشلت استعادة البيانات من النسخة الاحتياطية.'
+              : 'Restore from Google Drive failed.',
+          type: ToastificationType.error,
+        );
+        return false;
       }
 
-      if (await file.exists()) await file.delete();
+      // Reload restored user profile & active wallet
+      final userRow = await ref.read(userDaoProvider).getFirstUser();
+      if (userRow != null) {
+        var restoredUser = userRow.toModel();
+        final googleUser = ref.read(googleAuthProvider).account;
+        if ((restoredUser.profilePicture == null ||
+                restoredUser.profilePicture!.isEmpty) &&
+            googleUser?.photoUrl != null) {
+          restoredUser = restoredUser.copyWith(
+            profilePicture: googleUser!.photoUrl,
+          );
+        }
+        await ref.read(authStateProvider.notifier).setUser(restoredUser);
+      }
+
+      await ref.read(activeWalletProvider.notifier).setDefaultWallet();
+      await ref.read(widgetSyncProvider).syncWidgetData();
+
+      state = state.copyWith(
+        status: BackupStatus.success,
+        message: isArabic
+            ? 'تمت استعادة البيانات من Google Drive بنجاح!'
+            : 'Restore from Google Drive complete!',
+        lastDriveRestoreTime: DateTime.now(),
+      );
+
+      ref.read(userActivityServiceProvider).logActivity(
+            action: UserActivityAction.cloudBackupRestored,
+            metadata: fileId,
+            userId: ref.read(authStateProvider).id,
+          );
+
+      Toast.show(
+        isArabic
+            ? 'تمت استعادة كافة بياناتك من Google Drive بنجاح!'
+            : 'Data restored from Google Drive successfully!',
+        type: ToastificationType.success,
+      );
+
+      return true;
     } catch (e, st) {
       Log.e('restoreFromDrive failed: $e\n$st', label: 'BackupController');
       state = state.copyWith(
         status: BackupStatus.error,
         message: 'Restore failed: $e',
       );
-      Toast.show('Restore from Google Drive error');
+      Toast.show(
+        isArabic
+            ? 'حدث خطأ أثناء الاستعادة من Google Drive.'
+            : 'Restore from Google Drive error.',
+        type: ToastificationType.error,
+      );
+      return false;
+    } finally {
+      if (file != null && await file.exists()) {
+        try {
+          await file.delete();
+        } catch (_) {}
+      }
     }
   }
 
-  /// Restore last backup from google drive
-  Future<void> restoreLastBackupFromDrive() async {
-    Toast.show('Restoring from Google Drive. Please wait...');
-    await fetchDriveBackups();
-    if (state.driveBackups.isEmpty) return;
+  /// Delete a specific cloud backup from Google Drive
+  Future<bool> deleteDriveBackup(String fileId, {bool isArabic = true}) async {
+    final deleted = await _driveService.deleteBackup(fileId);
+    if (deleted) {
+      final remaining =
+          state.driveBackups.where((b) => b.id != fileId).toList();
+      final latest = remaining.isNotEmpty ? remaining.first : null;
+      state = state.copyWith(
+        driveBackups: remaining,
+        driveDirectory: latest != null
+            ? '${GoogleDriveService.backupFolderName} / ${latest.name}'
+            : null,
+        lastDriveBackupTime: latest?.modifiedTime,
+        clearDriveInfo: remaining.isEmpty,
+      );
+      Toast.show(
+        isArabic
+            ? 'تم حذف النسخة الاحتياطية من Google Drive'
+            : 'Backup deleted from Google Drive',
+        type: ToastificationType.info,
+      );
+    }
+    return deleted;
+  }
 
-    final latestBackup = state.driveBackups.first;
-    await restoreFromDrive(latestBackup.id);
+  /// Restore last backup from google drive
+  Future<bool> restoreLastBackupFromDrive({bool isArabic = true}) async {
+    final backups = await fetchDriveBackups(isArabic: isArabic, silent: true);
+    if (backups.isEmpty) return false;
+    return restoreFromDrive(backups.first.id, isArabic: isArabic);
   }
 
   // --- Local Restore Flow ---
-  /// Restores from a given [File] backup archive.
   Future<bool> restoreFromFile(File file) async {
     state = state.copyWith(
       status: BackupStatus.loading,
@@ -393,13 +533,11 @@ class BackupController extends Notifier<BackupState> {
             .logActivity(action: UserActivityAction.restoreFailed);
 
         Toast.show('Restore failed');
-
         return false;
       }
 
       Toast.show('Starting restore...');
 
-      // After successful restore, load the first user from DB and set auth state.
       final userRow = await ref.read(userDaoProvider).getFirstUser();
       if (userRow == null) {
         state = state.copyWith(
@@ -412,18 +550,15 @@ class BackupController extends Notifier<BackupState> {
             .logActivity(action: UserActivityAction.restoreFailed);
 
         Toast.show('Restore failed', type: ToastificationType.error);
-
         return false;
       }
 
       final userModel = userRow.toModel();
       await ref.read(authStateProvider.notifier).setUser(userModel);
-
-      // Refresh active wallet
       await ref.read(activeWalletProvider.notifier).setDefaultWallet();
+      await ref.read(widgetSyncProvider).syncWidgetData();
 
-      // Small delay to let UI settle
-      await Future.delayed(const Duration(milliseconds: 1500));
+      await Future.delayed(const Duration(milliseconds: 800));
 
       state = state.copyWith(
         status: BackupStatus.success,
@@ -454,13 +589,10 @@ class BackupController extends Notifier<BackupState> {
           .logActivity(action: UserActivityAction.restoreFailed);
 
       Toast.show('Restore failed', type: ToastificationType.error);
-
       return false;
     }
   }
 
-  /// Picks a local backup zip, restores data and applies the restored user
-  /// into the auth state. Returns true on success, false otherwise.
   Future<bool> restoreFromLocalFile() async {
     state = state.copyWith(
       status: BackupStatus.loading,
@@ -470,7 +602,7 @@ class BackupController extends Notifier<BackupState> {
     try {
       final file = await _backupService.pickBackupZipFile();
       if (file == null) {
-        state = state.copyWith(status: BackupStatus.idle); // User cancelled
+        state = state.copyWith(status: BackupStatus.idle);
         return false;
       }
 
@@ -488,12 +620,10 @@ class BackupController extends Notifier<BackupState> {
           .logActivity(action: UserActivityAction.restoreFailed);
 
       Toast.show('Restore failed', type: ToastificationType.error);
-
       return false;
     }
   }
 
-  /// Restore the latest available local backup directly from app storage.
   Future<bool> restoreLatestLocalBackup() async {
     final file = await _backupService.getLatestLocalBackupFile();
     if (file == null) {
@@ -503,15 +633,14 @@ class BackupController extends Notifier<BackupState> {
     return restoreFromFile(file);
   }
 
-  /// Share/export a backup file using the system share sheet.
   Future<void> shareBackup(File file) async {
     try {
       if (await file.exists()) {
         await SharePlus.instance.share(
           ShareParams(
             files: [XFile(file.path, mimeType: 'application/zip')],
-            text: 'Pockaw Backup - صُـرّة',
-            subject: 'Pockaw Backup',
+            text: 'SURRAH Backup - صُـرّة',
+            subject: 'SURRAH Backup',
           ),
         );
       } else {
@@ -522,8 +651,6 @@ class BackupController extends Notifier<BackupState> {
     }
   }
 
-  /// Returns the configured or last-used local backup file (metadata stored
-  /// in user activity and verified on disk).
   Future<void> fetchLastLocalBackupFile() async {
     final localFiles = await _backupService.getLocalBackupFiles();
 
@@ -570,28 +697,29 @@ class BackupController extends Notifier<BackupState> {
     );
   }
 
-  /// Returns the configured drive backup directory, or null if not set.
   Future<void> fetchLastDriveBackupFile() async {
-    if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) return;
+    if (kIsWeb || Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
+      return;
+    }
     if (!(await _authService.hasDriveAccess())) return;
 
-    final backupFile = await _driveService.getLatestBackup();
-    state = state.copyWith(
-      driveDirectory: backupFile?.name,
-      lastDriveBackupTime: backupFile?.modifiedTime,
-      driveBackups: [?backupFile],
-      status: BackupStatus.idle,
-    );
+    try {
+      final backups = await _driveService.searchBackups();
+      final latest = backups.isNotEmpty ? backups.first : null;
+      state = state.copyWith(
+        driveDirectory: latest != null
+            ? '${GoogleDriveService.backupFolderName} / ${latest.name}'
+            : null,
+        lastDriveBackupTime: latest?.modifiedTime,
+        driveBackups: backups,
+        status: BackupStatus.idle,
+      );
+    } catch (e) {
+      Log.d('fetchLastDriveBackupFile skipped: $e', label: 'BackupController');
+    }
   }
 
-  // --- Helper for UI ---
-  // Since the logic for showing a dialog is UI-dependent,
-  // it's often better handled in the Widget layer or via a side-effect provider/listener.
-  // However, keeping this logic generic here for context.
   Future<RestoreSource> onRestoreButtonPressed() async {
-    // This method is purely for the UI to call and decide what to do.
-    // It doesn't change state itself, but returns a decision.
-    // In a real app, you might just handle this entirely in the UI widget.
     return RestoreSource.googleDrive;
   }
 }

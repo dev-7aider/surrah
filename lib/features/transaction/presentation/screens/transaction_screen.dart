@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:gap/gap.dart';
+import 'package:go_router/go_router.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:pockaw/core/components/buttons/custom_icon_button.dart';
+import 'package:pockaw/core/components/empty_states/app_empty_state.dart';
+import 'package:pockaw/core/components/loading_indicators/app_shimmer.dart';
 import 'package:pockaw/core/components/scaffolds/custom_scaffold.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/extensions/popup_extension.dart';
+import 'package:pockaw/core/router/routes.dart';
 import 'package:pockaw/features/transaction/presentation/components/transaction_grouped_card.dart';
 import 'package:pockaw/features/transaction/presentation/components/transaction_summary_card.dart';
 import 'package:pockaw/features/transaction/presentation/components/transaction_tab_bar.dart';
@@ -45,7 +49,39 @@ class TransactionScreen extends ConsumerWidget {
       body: allTransactionsAsyncValue.when(
         data: (allTransactions) {
           if (allTransactions.isEmpty) {
-            return Center(child: Text(l10n.noTransactionsYet));
+            final isAr = Localizations.localeOf(context).languageCode == 'ar';
+            final hasFilter = isFilterActive != null;
+            return AppEmptyState(
+              scene: EmptyVectorScene.transactions,
+              badgeText: l10n.recentTransactions,
+              badgeIcon: HugeIcons.strokeRoundedReceiptDollar,
+              title: hasFilter ? l10n.noTransactionsFound : l10n.noTransactionsYet,
+              subtitle: hasFilter
+                  ? (isAr
+                        ? 'لم يتم العثور على معاملات مطابقة للفلاتر المحددة. جرّب تعديل أو إزالة الفلتر.'
+                        : 'No transactions match your current filter. Try adjusting or clearing the filter.')
+                  : (isAr
+                        ? 'سجّل مصروفاتك وإيراداتك اليومية لتتابع تدفقاتك المالية وتقاريرك بدقة.'
+                        : 'Record your daily income and expenses to track your cash flow and insights.'),
+              actionLabel: hasFilter
+                  ? (isAr ? 'تعديل الفلتر' : 'Adjust Filter')
+                  : (isAr ? 'إضافة معاملة جديدة' : 'Add Transaction'),
+              actionIcon: hasFilter
+                  ? HugeIcons.strokeRoundedFilter
+                  : HugeIcons.strokeRoundedPlusSign,
+              onAction: () {
+                if (hasFilter) {
+                  final currentFilter = ref.read(transactionFilterProvider);
+                  context.openBottomSheet(
+                    child: TransactionFilterFormDialog(
+                      initialFilter: currentFilter,
+                    ),
+                  );
+                } else {
+                  context.push(Routes.transactionForm);
+                }
+              },
+            );
           }
 
           // 1. Extract unique months from transactions
@@ -58,10 +94,9 @@ class TransactionScreen extends ConsumerWidget {
           uniqueMonthYears.sort((a, b) => a.compareTo(b));
 
           if (uniqueMonthYears.isEmpty) {
-            // This case should ideally be covered by allTransactions.isEmpty,
-            // but as a fallback.
-            return Center(
-              child: Text(l10n.noTransactionsFound),
+            return AppEmptyState(
+              scene: EmptyVectorScene.transactions,
+              title: l10n.noTransactionsFound,
             );
           }
 
@@ -94,12 +129,10 @@ class TransactionScreen extends ConsumerWidget {
                       }).toList();
 
                       if (transactionsForMonth.isEmpty) {
-                        // This should ideally not happen if tabs are generated from existing transaction months,
-                        // but good for robustness.
-                        return Center(
-                          child: Text(
-                            'No transactions for ${tabMonthDate.month}/${tabMonthDate.year}.',
-                          ),
+                        return AppEmptyState(
+                          scene: EmptyVectorScene.transactions,
+                          compact: true,
+                          title: l10n.noTransactionsFound,
                         );
                       }
 
@@ -122,7 +155,16 @@ class TransactionScreen extends ConsumerWidget {
             ),
           );
         },
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const AppShimmerTileList(
+          itemCount: 6,
+          shrinkWrap: false,
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.spacing16,
+            AppSpacing.spacing12,
+            AppSpacing.spacing16,
+            100,
+          ),
+        ),
         error: (error, stackTrace) => Center(child: Text('Error: $error')),
       ),
     );
