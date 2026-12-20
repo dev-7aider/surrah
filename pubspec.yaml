@@ -119,7 +119,7 @@ flutter_icons:
 
 # The following section is specific to Flutter packages.
 flutter:
-  default-flavor: production
+  # default-flavor: production
   generate: true
   uses-material-design: true
 
