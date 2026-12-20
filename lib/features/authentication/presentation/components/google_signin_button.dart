@@ -48,7 +48,7 @@ class GoogleSignInButton extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.spacing16,
-              vertical: 14,
+              vertical: 11,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,

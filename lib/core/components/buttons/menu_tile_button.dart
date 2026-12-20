@@ -3,7 +3,6 @@ import 'package:hugeicons/hugeicons.dart';
 
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
-import 'package:pockaw/core/constants/app_spacing.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
 
 class MenuTileButton extends StatelessWidget {
@@ -31,6 +30,9 @@ class MenuTileButton extends StatelessWidget {
     return ListTile(
       onTap: onTap,
       onLongPress: onLongPress,
+      dense: true,
+      minTileHeight: 48,
+      visualDensity: const VisualDensity(vertical: -1),
       tileColor: disabled
           ? context.disabledTileBackground
           : context.purpleBackground,
@@ -55,6 +57,7 @@ class MenuTileButton extends StatelessWidget {
           : null,
       leading: HugeIcon(
         icon: icon,
+        size: 20,
         color: disabled ? context.disabledTileForeground : context.purpleIcon,
       ), // Leading icon uses primary color
       trailing: HugeIcon(
@@ -67,13 +70,11 @@ class MenuTileButton extends StatelessWidget {
             : context.isDarkMode
                 ? context.colors.onSurfaceVariant
                 : AppColors.purpleAlpha50,
-        size: 20,
+        size: 18,
       ),
-      contentPadding: const EdgeInsets.fromLTRB(
-        AppSpacing.spacing16,
-        AppSpacing.spacing4,
-        AppSpacing.spacing12,
-        AppSpacing.spacing4,
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 2,
       ),
     );
   }

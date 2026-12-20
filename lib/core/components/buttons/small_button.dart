@@ -34,11 +34,9 @@ class SmallButton extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppRadius.radius8),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.spacing12,
-          AppSpacing.spacing4,
-          AppSpacing.spacing8,
-          AppSpacing.spacing4,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.spacing12,
+          vertical: 6,
         ),
         decoration: BoxDecoration(
           color: backgroundColor ?? context.secondaryButtonBackground,
@@ -55,14 +53,14 @@ class SmallButton extends StatelessWidget {
                 if (prefixIcon != null)
                   HugeIcon(
                     icon: prefixIcon!,
-                    size: 16,
+                    size: 14,
                     color: foregroundColor ?? AppColors.secondary400,
                   ),
                 Text(
                   label,
                   style: labelTextStyle.bold.copyWith(
                     color: foregroundColor,
-                    height: 2,
+                    height: 1.2,
                   ),
                 ),
               ],

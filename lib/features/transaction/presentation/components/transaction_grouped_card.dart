@@ -12,6 +12,7 @@ import 'package:pockaw/features/transaction/data/model/transaction_model.dart';
 import 'package:pockaw/features/transaction/presentation/components/transaction_tile.dart';
 import 'package:pockaw/features/wallet/data/model/wallet_model.dart';
 import 'package:pockaw/features/wallet/riverpod/wallet_providers.dart';
+import 'package:pockaw/l10n/app_localizations.dart';
 
 class TransactionGroupedCard extends ConsumerWidget {
   final List<TransactionModel> transactions;
@@ -19,6 +20,7 @@ class TransactionGroupedCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final currency = ref
         .read(activeWalletProvider)
         .value
@@ -33,7 +35,7 @@ class TransactionGroupedCard extends ConsumerWidget {
         ),
         child: Center(
           child: Text(
-            'No transactions to display.',
+            l10n.noTransactionsToDisplay,
             style: AppTextStyles.body3,
           ),
         ),
@@ -74,7 +76,9 @@ class TransactionGroupedCard extends ConsumerWidget {
           return sum;
         });
 
-        final String displayDate = dateKey.toRelativeDayFormatted();
+        final String displayDate = dateKey.toRelativeDayFormatted(
+          context: context,
+        );
 
         return Container(
           padding: const EdgeInsets.all(AppSpacing.spacing12),

@@ -20,20 +20,20 @@ class NotificationCard extends StatelessWidget {
     required this.onDelete,
   });
 
-  String _formatTimeAgo(DateTime dt, BuildContext context) {
+  String _formatTimeAgo(DateTime dt, bool isAr) {
     final now = DateTime.now();
     final diff = now.difference(dt);
 
     if (diff.inMinutes < 1) {
-      return 'الآن';
+      return isAr ? 'الآن' : 'Just now';
     } else if (diff.inMinutes < 60) {
-      return 'منذ ${diff.inMinutes} د';
+      return isAr ? 'منذ ${diff.inMinutes} د' : '${diff.inMinutes}m ago';
     } else if (diff.inHours < 24) {
-      return 'منذ ${diff.inHours} س';
+      return isAr ? 'منذ ${diff.inHours} س' : '${diff.inHours}h ago';
     } else if (diff.inDays == 1) {
-      return 'أمس';
+      return isAr ? 'أمس' : 'Yesterday';
     } else if (diff.inDays < 7) {
-      return 'منذ ${diff.inDays} أيام';
+      return isAr ? 'منذ ${diff.inDays} أيام' : '${diff.inDays}d ago';
     } else {
       return '${dt.day}/${dt.month}/${dt.year}';
     }
@@ -41,6 +41,7 @@ class NotificationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
     final isUnread = !item.isRead;
     final typeColor = item.type.color;
     const cardRadius = AppRadius.radius20;
@@ -55,7 +56,7 @@ class NotificationCard extends StatelessWidget {
           color: AppColors.red.withValues(alpha: 0.85),
           borderRadius: BorderRadius.circular(cardRadius),
         ),
-        alignment: Alignment.centerLeft,
+        alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.spacing16),
         child: const Icon(
           Icons.delete_outline_rounded,
@@ -72,7 +73,7 @@ class NotificationCard extends StatelessWidget {
             color: isUnread
                 ? typeColor.withValues(alpha: 0.35)
                 : context.secondaryBorderLighter,
-            width: isUnread ? 1.2 : 1,
+            width: isUnread ? 1.1 : 0.8,
           ),
           boxShadow: isUnread
               ? [
@@ -140,7 +141,7 @@ class NotificationCard extends StatelessWidget {
                                     BorderRadius.circular(AppRadius.radius8),
                               ),
                               child: Text(
-                                item.type.labelAr,
+                                isAr ? item.type.labelAr : item.type.labelEn,
                                 style: AppTextStyles.body5.copyWith(
                                   color: typeColor,
                                   fontWeight: FontWeight.bold,
@@ -149,7 +150,7 @@ class NotificationCard extends StatelessWidget {
                             ),
                             const Spacer(),
                             Text(
-                              _formatTimeAgo(item.createdAt, context),
+                              _formatTimeAgo(item.createdAt, isAr),
                               style: AppTextStyles.body5.copyWith(
                                 color: context.secondaryText,
                               ),
@@ -203,7 +204,7 @@ class NotificationCard extends StatelessWidget {
                               ),
                               const Gap(AppSpacing.spacing4),
                               Icon(
-                                Icons.arrow_back_rounded,
+                                Icons.arrow_forward_rounded,
                                 size: 13,
                                 color: typeColor,
                               ),

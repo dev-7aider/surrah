@@ -1,30 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:pockaw/core/constants/app_borders.dart';
 import 'package:pockaw/core/constants/app_colors.dart';
 import 'package:pockaw/core/constants/app_radius.dart';
-import 'package:pockaw/core/constants/app_spacing.dart';
 
 class AppButtonStyles {
   static final OutlinedBorder defaultButtonShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(AppRadius.radius16),
+    borderRadius: BorderRadius.circular(AppRadius.radius12),
   );
 
   static const EdgeInsets defaultButtonPadding = EdgeInsets.symmetric(
-    vertical: AppSpacing.spacing20,
-    horizontal: AppSpacing.spacing32,
+    vertical: 11,
+    horizontal: 20,
   );
+
+  static const Size defaultMinimumSize = Size(64, 46);
+  static const double _outlinedBorderWidth = 1.2;
 
   // Primary Button Styles
   static ButtonStyle primaryActive(ThemeMode themeMode) =>
       FilledButton.styleFrom(
-        backgroundColor: themeMode == ThemeMode.light
-            ? AppColors.primary600
-            : AppColors.primary600,
-        foregroundColor: themeMode == ThemeMode.light
-            ? AppColors.light
-            : AppColors.light,
+        backgroundColor: AppColors.primary600,
+        foregroundColor: AppColors.light,
         shape: defaultButtonShape,
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 
   static ButtonStyle primaryInactive(ThemeMode themeMode) =>
@@ -37,6 +36,8 @@ class AppButtonStyles {
             : AppColors.primary500,
         shape: defaultButtonShape,
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 
   static ButtonStyle primaryOutlinedActive(ThemeMode themeMode) =>
@@ -44,18 +45,16 @@ class AppButtonStyles {
         backgroundColor: themeMode == ThemeMode.light
             ? AppColors.light
             : Colors.transparent,
-        foregroundColor: themeMode == ThemeMode.light
-            ? AppColors.primary
-            : AppColors.primary,
+        foregroundColor: AppColors.primary,
         shape: defaultButtonShape.copyWith(
-          side: BorderSide(
-            color: themeMode == ThemeMode.light
-                ? AppColors.primary
-                : AppColors.primary,
-            width: AppBorders.border2,
+          side: const BorderSide(
+            color: AppColors.primary,
+            width: _outlinedBorderWidth,
           ),
         ),
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 
   static ButtonStyle primaryOutlinedInactive(ThemeMode themeMode) =>
@@ -69,10 +68,12 @@ class AppButtonStyles {
             color: themeMode == ThemeMode.light
                 ? AppColors.neutral700
                 : AppColors.neutral800,
-            width: AppBorders.border2,
+            width: _outlinedBorderWidth,
           ),
         ),
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 
   // Secondary Button Styles
@@ -86,6 +87,8 @@ class AppButtonStyles {
             : AppColors.secondary600,
         shape: defaultButtonShape,
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 
   static ButtonStyle secondaryInactive(ThemeMode themeMode) =>
@@ -98,6 +101,8 @@ class AppButtonStyles {
             : AppColors.secondary200,
         shape: defaultButtonShape,
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 
   static ButtonStyle secondaryOutlinedActive(ThemeMode themeMode) =>
@@ -107,14 +112,14 @@ class AppButtonStyles {
             ? AppColors.neutral100
             : Colors.transparent,
         shape: defaultButtonShape.copyWith(
-          side: BorderSide(
-            color: themeMode == ThemeMode.light
-                ? AppColors.secondary600
-                : AppColors.secondary600,
-            width: AppBorders.border2,
+          side: const BorderSide(
+            color: AppColors.secondary600,
+            width: _outlinedBorderWidth,
           ),
         ),
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 
   static ButtonStyle secondaryOutlinedInactive(ThemeMode themeMode) =>
@@ -128,10 +133,12 @@ class AppButtonStyles {
             color: themeMode == ThemeMode.light
                 ? AppColors.neutral700
                 : AppColors.neutral800,
-            width: AppBorders.border2,
+            width: _outlinedBorderWidth,
           ),
         ),
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 
   // Tertiary Button Styles
@@ -145,6 +152,8 @@ class AppButtonStyles {
             : AppColors.tertiary600,
         shape: defaultButtonShape,
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 
   static ButtonStyle tertiaryInactive(ThemeMode themeMode) =>
@@ -157,6 +166,8 @@ class AppButtonStyles {
             : AppColors.tertiary200,
         shape: defaultButtonShape,
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 
   static ButtonStyle tertiaryOutlinedActive(ThemeMode themeMode) =>
@@ -166,14 +177,14 @@ class AppButtonStyles {
             ? AppColors.light
             : Colors.transparent,
         shape: defaultButtonShape.copyWith(
-          side: BorderSide(
-            color: themeMode == ThemeMode.light
-                ? AppColors.tertiary600
-                : AppColors.tertiary600,
-            width: AppBorders.border2,
+          side: const BorderSide(
+            color: AppColors.tertiary600,
+            width: _outlinedBorderWidth,
           ),
         ),
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 
   static ButtonStyle tertiaryOutlinedInactive(ThemeMode themeMode) =>
@@ -187,9 +198,11 @@ class AppButtonStyles {
             color: themeMode == ThemeMode.light
                 ? AppColors.neutral700
                 : AppColors.neutral800,
-            width: AppBorders.border2,
+            width: _outlinedBorderWidth,
           ),
         ),
         padding: defaultButtonPadding,
+        minimumSize: defaultMinimumSize,
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       );
 }

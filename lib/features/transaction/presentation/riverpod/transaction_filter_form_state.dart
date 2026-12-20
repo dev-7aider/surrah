@@ -13,8 +13,6 @@ import 'package:pockaw/features/transaction/presentation/riverpod/date_picker_pr
 import 'package:pockaw/features/transaction/presentation/riverpod/transaction_providers.dart';
 import 'package:pockaw/features/category/data/repositories/category_repo.dart'
     as category_repository;
-import 'package:pockaw/features/wallet/data/model/wallet_model.dart';
-import 'package:pockaw/features/wallet/riverpod/wallet_providers.dart';
 
 class TransactionFilterFormState {
   final TextEditingController keywordController;
@@ -37,27 +35,23 @@ class TransactionFilterFormState {
     required this.selectedCategory,
   });
 
-  String getCategoryText(BuildContext context) {
-    final cat = selectedCategory.value;
+  static String formatCategoryText(BuildContext context, CategoryModel? cat) {
     if (cat == null) return '';
 
     if (cat.parentId != null) {
       // It's a subcategory, find its parent to display "Parent • Sub"
-      final parent = category_repository.categories.firstWhere(
-        (parentCat) => parentCat.id == cat.parentId,
-        // Provide a fallback, though ideally parentId should always match a parent.
-        orElse: () => CategoryModel(
-          id: -1,
-          title: 'Unknown Parent',
-          icon: '',
-          subCategories: [],
-        ),
-      );
-      return '${parent.getLocalizedTitle(context)} • ${cat.getLocalizedTitle(context)}';
-    } else {
-      // It's a parent category
-      return cat.getLocalizedTitle(context);
+      final parent = category_repository.categories
+          .where((parentCat) => parentCat.id == cat.parentId)
+          .firstOrNull;
+      if (parent != null) {
+        return '${parent.getLocalizedTitle(context)} • ${cat.getLocalizedTitle(context)}';
+      }
     }
+    return cat.getLocalizedTitle(context);
+  }
+
+  String getCategoryText(BuildContext context) {
+    return formatCategoryText(context, selectedCategory.value);
   }
 
   void onTypeSelected(TransactionType type) {
@@ -119,28 +113,27 @@ class TransactionFilterFormState {
 }
 
 TransactionFilterFormState useTransactionFilterFormState({
+  required BuildContext context,
   required WidgetRef ref,
   TransactionFilter? initialFilter,
 }) {
-  final activeWallet = ref.read(activeWalletProvider);
   final keywordController = useTextEditingController(
     text: initialFilter?.keyword ?? '',
   );
   final minAmountController = useTextEditingController(
-    text: initialFilter?.minAmount == null
-        ? ''
-        : '${activeWallet.asData?.value?.currencyByIsoCode(ref).symbol} ${initialFilter?.minAmount?.toPriceFormat()}',
+    text: initialFilter?.minAmount?.toPriceFormat() ?? '',
   );
   final maxAmountController = useTextEditingController(
-    text: initialFilter?.maxAmount == null
-        ? ''
-        : '${activeWallet.asData?.value?.currencyByIsoCode(ref).symbol} ${initialFilter?.maxAmount?.toPriceFormat()}',
+    text: initialFilter?.maxAmount?.toPriceFormat() ?? '',
   );
   final notesController = useTextEditingController(
     text: initialFilter?.notes ?? '',
   );
   final categoryController = useTextEditingController(
-    text: initialFilter?.category?.title ?? '',
+    text: TransactionFilterFormState.formatCategoryText(
+      context,
+      initialFilter?.category,
+    ),
   );
   final dateFieldController = useTextEditingController();
 
@@ -149,16 +142,18 @@ TransactionFilterFormState useTransactionFilterFormState({
   );
   final selectedCategory = useState<CategoryModel?>(initialFilter?.category);
 
-  // Set date picker provider if filter has dates
-  useState(() {
+  // Sync date picker provider when reopening an active filter with dates
+  useEffect(() {
     if (initialFilter?.dateStart != null && initialFilter?.dateEnd != null) {
-      ref.read(filterDatePickerProvider.notifier).setRange([
-        initialFilter!.dateStart,
-        initialFilter.dateEnd,
-      ]);
+      Future.microtask(() {
+        ref.read(filterDatePickerProvider.notifier).setRange([
+          initialFilter!.dateStart,
+          initialFilter.dateEnd,
+        ]);
+      });
     }
     return null;
-  });
+  }, [initialFilter?.dateStart, initialFilter?.dateEnd]);
 
   return TransactionFilterFormState(
     keywordController: keywordController,

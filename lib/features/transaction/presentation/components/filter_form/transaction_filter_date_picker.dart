@@ -16,29 +16,46 @@ class TransactionFilterDatePicker extends HookConsumerWidget {
   Widget build(BuildContext context, ref) {
     final selectedDateRange = ref.watch(filterDatePickerProvider);
     final selectedDateNotifier = ref.read(filterDatePickerProvider.notifier);
+    final localeCode = Localizations.localeOf(context).languageCode;
+    final isAr = localeCode == 'ar';
+
+    String formatRange(List<DateTime?> range) {
+      if (range.isEmpty) return '';
+      final start = range.first?.toRelativeDayFormatted(context: context);
+      final end = range.last?.toRelativeDayFormatted(context: context);
+      if (start == null && end == null) return '';
+      if (start != null && end != null && start != end) {
+        return '$start - $end';
+      }
+      return start ?? end ?? '';
+    }
+
+    final formattedRange = formatRange(selectedDateRange);
 
     useEffect(() {
-      controller.text =
-          '${selectedDateRange.first?.toRelativeDayFormatted()} - ${selectedDateRange.last?.toRelativeDayFormatted()}';
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (context.mounted && controller.text != formattedRange) {
+          controller.text = formattedRange;
+        }
+      });
       return null;
-    }, []);
+    }, [formattedRange]);
 
     return CustomSelectField(
       context: context,
       controller: controller,
-      label: 'Set a date range',
-      hint: '1 June 2025 - 31 July 2024',
+      label: isAr ? 'تحديد نطاق التاريخ' : 'Set a date range',
+      hint: isAr ? 'اختر نطاق التاريخ' : 'Select date range',
       onTap: () async {
         var range = await CustomDatePicker.selectDateRange(
           context,
           selectedDateRange,
         );
 
-        if (range != null) {
+        if (range != null && context.mounted) {
           selectedDateNotifier.setRange(range);
           Log.d(range, label: 'selected date');
-          controller.text =
-              '${range.first?.toRelativeDayFormatted()} - ${range.last?.toRelativeDayFormatted()}';
+          controller.text = formatRange(range);
         }
       },
     );

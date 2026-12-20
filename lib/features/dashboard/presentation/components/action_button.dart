@@ -11,7 +11,6 @@ class ActionButton extends ConsumerWidget {
       mainAxisSize: MainAxisSize.min,
       spacing: context.isDesktopLayout ? AppSpacing.spacing12 : 6,
       children: [
-        ThemeModeSwitcher(),
         CustomIconButton(
           context,
           onPressed: () => context.push(Routes.notifications),

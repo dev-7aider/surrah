@@ -39,7 +39,6 @@ import 'package:pockaw/features/reports/presentation/components/six_months_incom
 import 'package:pockaw/features/goal/presentation/components/goal_pinned_holder.dart';
 import 'package:pockaw/features/main/presentation/components/profile_picture.dart';
 import 'package:pockaw/features/main/presentation/components/quick_fab_menu_overlay.dart';
-import 'package:pockaw/features/theme_switcher/presentation/components/theme_mode_switcher.dart';
 import 'package:pockaw/features/transaction/data/model/transaction_model.dart';
 import 'package:pockaw/features/transaction/presentation/components/transaction_tile.dart';
 import 'package:pockaw/features/transaction/presentation/riverpod/transaction_providers.dart';
@@ -184,9 +183,12 @@ class DashboardScreen extends ConsumerWidget {
                                       ),
                                     ),
                                     padding: const EdgeInsets.symmetric(
-                                      horizontal: AppSpacing.spacing20,
-                                      vertical: AppSpacing.spacing12,
+                                      horizontal: AppSpacing.spacing16,
+                                      vertical: 10,
                                     ),
+                                    minimumSize: const Size(0, 42),
+                                    tapTargetSize:
+                                        MaterialTapTargetSize.shrinkWrap,
                                   ),
                                   icon: HugeIcon(
                                     icon: HugeIcons.strokeRoundedSettings01,

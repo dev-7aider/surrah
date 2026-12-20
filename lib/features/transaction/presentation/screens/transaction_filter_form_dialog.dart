@@ -25,10 +25,12 @@ class TransactionFilterFormDialog extends HookConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final formState = useTransactionFilterFormState(
+      context: context,
       ref: ref,
       initialFilter: initialFilter ?? ref.watch(transactionFilterProvider),
     );
     final l10n = AppLocalizations.of(context);
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
 
     return CustomBottomSheet(
       title: l10n.filterTransactions,
@@ -44,7 +46,7 @@ class TransactionFilterFormDialog extends HookConsumerWidget {
             CustomTextField(
               context: context,
               controller: formState.keywordController,
-              hint: '...',
+              hint: isAr ? 'ابحث بالعنوان أو الملاحظة...' : 'Search by title or notes...',
               label: l10n.search,
             ),
             TransactionFilterCategorySelector(
@@ -91,10 +93,12 @@ class TransactionFilterFormDialog extends HookConsumerWidget {
               onPressed: () {
                 context.openBottomSheet(
                   child: AlertBottomSheet(
+                    context: context,
                     title: l10n.resetFilters,
                     content: Text(
                       l10n.actionCannotBeUndone,
                       style: AppTextStyles.body2,
+                      textAlign: TextAlign.center,
                     ),
                     onConfirm: () {
                       formState.reset(ref);

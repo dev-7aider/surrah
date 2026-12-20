@@ -5,6 +5,7 @@ import 'package:pockaw/core/components/form_fields/custom_select_field.dart';
 import 'package:pockaw/core/router/routes.dart';
 import 'package:pockaw/core/utils/logger.dart';
 import 'package:pockaw/features/category/data/model/category_model.dart';
+import 'package:pockaw/l10n/app_localizations.dart';
 
 class TransactionFilterCategorySelector extends HookConsumerWidget {
   final TextEditingController controller;
@@ -18,6 +19,7 @@ class TransactionFilterCategorySelector extends HookConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,8 +28,8 @@ class TransactionFilterCategorySelector extends HookConsumerWidget {
             child: CustomSelectField(
               context: context,
               controller: controller,
-              label: 'Category',
-              hint: 'Select Category',
+              label: l10n.category,
+              hint: l10n.selectCategory,
               onTap: () async {
                 final category = await context.push<CategoryModel>(
                   Routes.categoryList,

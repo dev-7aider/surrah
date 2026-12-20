@@ -35,6 +35,7 @@ class TransactionScreen extends ConsumerWidget {
       actions: [
         CustomIconButton(
           context,
+          tooltip: l10n.filterTransactions,
           onPressed: () {
             final currentFilter = ref.read(transactionFilterProvider);
             context.openBottomSheet(

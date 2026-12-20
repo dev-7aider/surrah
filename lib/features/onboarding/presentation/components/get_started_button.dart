@@ -11,7 +11,7 @@ class GetStartedButton extends ConsumerWidget {
       left: 0,
       right: 0,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
         child: PrimaryButton(
           label: l10n.getStarted,
           onPressed: () {

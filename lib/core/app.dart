@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:io';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
@@ -7,6 +10,7 @@ import 'package:pockaw/core/constants/app_constants.dart';
 import 'package:pockaw/core/constants/app_text_styles.dart';
 import 'package:pockaw/core/router/app_router.dart';
 import 'package:pockaw/features/theme_switcher/presentation/riverpod/theme_mode_provider.dart';
+import 'package:pockaw/firebase_options.dart';
 import 'package:responsive_framework/responsive_framework.dart';
 import 'package:toastification/toastification.dart';
 
@@ -41,6 +45,15 @@ class _MyAppState extends ConsumerState<MyApp> {
     // Defer platform channels & SQLite stream watchers until the Lottie splash
     // animation is already running smoothly on screen.
     _deferredSyncTimer = Timer(const Duration(milliseconds: 650), () async {
+      if (!kIsWeb && Platform.isAndroid && Firebase.apps.isEmpty) {
+        try {
+          await Firebase.initializeApp(
+            options: DefaultFirebaseOptions.currentPlatform,
+          );
+        } catch (e) {
+          debugPrint('Firebase init note: $e');
+        }
+      }
       await WidgetService.initialize();
       await NotificationService.initialize();
       if (!mounted) return;
@@ -189,6 +202,43 @@ class _MyAppState extends ConsumerState<MyApp> {
         color: subtleDividerColor,
         thickness: 0.6,
         space: 1,
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 46),
+          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 20),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          minimumSize: const Size(64, 46),
+          padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 20),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(64, 44),
+          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 18),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(48, 40),
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14),
+          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         border: OutlineInputBorder(

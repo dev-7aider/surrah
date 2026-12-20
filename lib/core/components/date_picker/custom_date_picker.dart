@@ -61,12 +61,27 @@ class CustomDatePicker {
     DateTime? firstDate,
     DateTime? lastDate,
   }) async {
+    final isAr = Localizations.maybeLocaleOf(context)?.languageCode == 'ar';
     var dates = await showCalendarDatePicker2Dialog(
       context: context,
       config: _datePickerConfig.copyWith(
         calendarType: CalendarDatePicker2Type.range,
         firstDate: firstDate,
         lastDate: lastDate,
+        cancelButton: Text(
+          isAr ? 'إلغاء' : 'Cancel',
+          style: AppTextStyles.body3.copyWith(
+            color: AppColors.neutral500,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        okButton: Text(
+          isAr ? 'تأكيد' : 'OK',
+          style: AppTextStyles.body3.copyWith(
+            color: AppColors.primary,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
       ),
       dialogSize: const Size(325, 400),
       value: selectedDateRange,

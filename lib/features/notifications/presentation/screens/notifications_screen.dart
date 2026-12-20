@@ -31,7 +31,9 @@ class NotificationsScreen extends ConsumerStatefulWidget {
 class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   _NotificationFilter _selectedFilter = _NotificationFilter.all;
 
-  void _confirmClearAll(BuildContext context) {
+  void _confirmClearAll(BuildContext context, bool isAr) {
+    String t(String a, String e) => isAr ? a : e;
+
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -39,19 +41,22 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.radius16),
         ),
-        title: const Text(
-          'مسح كل الإشعارات',
+        title: Text(
+          t('مسح كل الإشعارات', 'Clear All Notifications'),
           style: AppTextStyles.heading6,
         ),
         content: Text(
-          'هل أنت متأكد من رغبتك في حذف جميع الإشعارات؟ لا يمكن التراجع عن هذا الإجراء.',
+          t(
+            'هل أنت متأكد من رغبتك في حذف جميع الإشعارات؟ لا يمكن التراجع عن هذا الإجراء.',
+            'Are you sure you want to clear all notifications? This action cannot be undone.',
+          ),
           style: AppTextStyles.body3.copyWith(color: context.secondaryText),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
             child: Text(
-              'إلغاء',
+              t('إلغاء', 'Cancel'),
               style: AppTextStyles.body3.copyWith(
                 fontWeight: FontWeight.bold,
                 color: context.secondaryText,
@@ -63,12 +68,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               Navigator.of(ctx).pop();
               ref.read(notificationsNotifierProvider.notifier).clearAll();
               Toast.show(
-                'تم مسح جميع الإشعارات',
+                t('تم مسح جميع الإشعارات', 'All notifications cleared'),
                 type: ToastificationType.info,
               );
             },
             child: Text(
-              'مسح الكل',
+              t('مسح الكل', 'Clear All'),
               style: AppTextStyles.body3.copyWith(
                 fontWeight: FontWeight.bold,
                 color: AppColors.red,
@@ -83,6 +88,9 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
+    String t(String a, String e) => isAr ? a : e;
+
     final allNotifications = ref.watch(notificationsProvider);
     final notifier = ref.read(notificationsNotifierProvider.notifier);
     final unreadCount = allNotifications.where((n) => !n.isRead).length;
@@ -110,32 +118,34 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
       title: l10n.notifications,
       showBalance: false,
       actions: [
-        if (unreadCount > 0) ...[
+        if (unreadCount > 0)
           CustomIconButton(
             context,
+            tooltip: t('تحديد الكل كمقروء', 'Mark all as read'),
             onPressed: () {
               notifier.markAllAsRead();
               Toast.show(
-                'تم تحديد كل الإشعارات كمقروءة',
+                t(
+                  'تم تحديد كل الإشعارات كمقروءة',
+                  'All notifications marked as read',
+                ),
                 type: ToastificationType.success,
               );
             },
             icon: HugeIcons.strokeRoundedCheckmarkBadge01,
             themeMode: context.themeMode,
           ),
-          const Gap(AppSpacing.spacing8),
-        ],
-        if (allNotifications.isNotEmpty) ...[
+        if (allNotifications.isNotEmpty)
           CustomIconButton(
             context,
-            onPressed: () => _confirmClearAll(context),
+            tooltip: t('مسح الكل', 'Clear all'),
+            onPressed: () => _confirmClearAll(context, isAr),
             icon: HugeIcons.strokeRoundedDelete02,
             themeMode: context.themeMode,
           ),
-          const Gap(AppSpacing.spacing8),
-        ],
         CustomIconButton(
           context,
+          tooltip: t('إعدادات الإشعارات', 'Notification settings'),
           onPressed: () => context.push(Routes.notificationSettings),
           icon: HugeIcons.strokeRoundedSettings01,
           themeMode: context.themeMode,
@@ -158,32 +168,38 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ),
                 children: [
                   _filterChip(
-                    label: 'الكل (${allNotifications.length})',
+                    label: t(
+                      'الكل (${allNotifications.length})',
+                      'All (${allNotifications.length})',
+                    ),
                     filter: _NotificationFilter.all,
                   ),
                   const Gap(AppSpacing.spacing8),
                   _filterChip(
-                    label: 'غير مقروءة ($unreadCount)',
+                    label: t(
+                      'غير مقروءة ($unreadCount)',
+                      'Unread ($unreadCount)',
+                    ),
                     filter: _NotificationFilter.unread,
                   ),
                   const Gap(AppSpacing.spacing8),
                   _filterChip(
-                    label: 'الميزانيات',
+                    label: t('الميزانيات', 'Budgets'),
                     filter: _NotificationFilter.budget,
                   ),
                   const Gap(AppSpacing.spacing8),
                   _filterChip(
-                    label: 'الديون',
+                    label: t('الديون', 'Debts'),
                     filter: _NotificationFilter.debt,
                   ),
                   const Gap(AppSpacing.spacing8),
                   _filterChip(
-                    label: 'الاشتراكات',
+                    label: t('الاشتراكات', 'Subscriptions'),
                     filter: _NotificationFilter.subscription,
                   ),
                   const Gap(AppSpacing.spacing8),
                   _filterChip(
-                    label: 'التذكيرات',
+                    label: t('التذكيرات', 'Reminders'),
                     filter: _NotificationFilter.reminder,
                   ),
                 ],
@@ -256,6 +272,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           color: isSelected
               ? primaryColor
               : context.secondaryBorderLighter,
+          width: 0.8,
         ),
       ),
       showCheckmark: false,

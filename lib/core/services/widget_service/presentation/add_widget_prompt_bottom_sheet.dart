@@ -366,10 +366,11 @@ class _AddWidgetPromptBottomSheetState
               TextButton(
                 onPressed: _handleDismiss,
                 style: TextButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  minimumSize: const Size.fromHeight(44),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   backgroundColor: isDark
                       ? AppColors.neutralAlpha10

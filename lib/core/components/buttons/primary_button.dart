@@ -32,8 +32,12 @@ class PrimaryButton extends FilledButton {
                themeMode: themeMode,
                isLoading: isLoading,
              ).copyWith(
-               textStyle: const WidgetStatePropertyAll<TextStyle>(
-                 AppTextStyles.body1,
+               textStyle: WidgetStatePropertyAll<TextStyle>(
+                 AppTextStyles.body1.copyWith(
+                   fontSize: 15.5,
+                   fontWeight: FontWeight.w700,
+                   height: 1.2,
+                 ),
                ),
                padding: padding == null
                    ? null
@@ -56,7 +60,7 @@ class PrimaryButton extends FilledButton {
                  child: LoadingIndicator(color: Colors.grey),
                ),
              if (isLoading) const Gap(AppSpacing.spacing12),
-             if (icon != null) Icon(icon),
+             if (icon != null) Icon(icon, size: 18),
              if (icon != null) const Gap(AppSpacing.spacing8),
              Flexible(
                child: FittedBox(
@@ -139,7 +143,7 @@ extension ButtonExtension on ButtonStyleButton {
     builder: (BuildContext context, WidgetRef ref, Widget? child) {
       return Container(
         color: context.colors.surface,
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
         child: this,
       );
     },
@@ -160,7 +164,7 @@ extension ButtonExtension on ButtonStyleButton {
         builder: (context, ref, child) {
           return Container(
             color: context.colors.surface,
-            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 20),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 20),
             child: Column(children: [content, this]),
           );
         },
